@@ -1,4 +1,5 @@
 #include "dolphin.h"
+#include "dolphin/os.h"
 #include "game/armem.h"
 #include "game/audio.h"
 #include "game/board/player.h"
@@ -232,8 +233,10 @@ static void HandleCoinMgWins(void) {
 static void changeNormalMgRewards(void) {
     s16 i;
     u16 mgType;
-    u16 win_coin;
-    u16 lose_coin;
+    u16 first_coin;
+    u16 second_coin;
+    u16 third_coin;
+    u16 fourth_coin;
 
     // Only applies to normal minigames
     if (ResultIsCoinMg()) {
@@ -243,16 +246,18 @@ static void changeNormalMgRewards(void) {
     mgType = mgInfoTbl[GWSystem.mg_next].type;
     switch (mgType) {
         case 0:
-            win_coin = ExGameCfg.mg_config.f4a_rew[0];
-            lose_coin = ExGameCfg.mg_config.f4a_rew[1];
+            first_coin = ExGameCfg.mg_config.f4a_rew[0];
+            second_coin = ExGameCfg.mg_config.f4a_rew[1];
+            third_coin = ExGameCfg.mg_config.f4a_rew[2];
+            fourth_coin = ExGameCfg.mg_config.f4a_rew[3];
             break;
         case 1:
-            win_coin = ExGameCfg.mg_config.v3_rew[0];
-            lose_coin = ExGameCfg.mg_config.v3_rew[1];
+            first_coin = ExGameCfg.mg_config.v3_rew[0];
+            second_coin = third_coin = fourth_coin = ExGameCfg.mg_config.v3_rew[1];
             break;
         case 2:
-            win_coin = ExGameCfg.mg_config.v2_rew[0];
-            lose_coin = ExGameCfg.mg_config.v2_rew[1];
+            first_coin = ExGameCfg.mg_config.v2_rew[0];
+            second_coin = third_coin = fourth_coin = ExGameCfg.mg_config.v2_rew[1];
             break;
         default:
             return; // Only apply to free for all, 1v3 and 2v2 minigames
@@ -260,10 +265,23 @@ static void changeNormalMgRewards(void) {
 
     for (i = 0; i < 4; i++) {
         // GWPlayerCoinCollectGet used in coin minigames and GWPlayerCoinWinGet used in normal minigames (usually I think)
-        if(GWPlayerCoinWinGet(i) > 0) {
-            GWPlayerCoinWinSet(i, win_coin);
-        } else {
-            GWPlayerCoinWinSet(i, lose_coin);
+        switch (GWPlayerCoinWinGet(i)) {
+            case 10: // First
+                GWPlayerCoinWinSet(i, first_coin);
+                break;
+            case 3: // Second
+                GWPlayerCoinWinSet(i, second_coin);
+                break;
+            case 2: // Third
+                GWPlayerCoinWinSet(i, third_coin);
+                break;
+            case 0: // Fourth
+                GWPlayerCoinWinSet(i, fourth_coin);
+                break;
+            default:
+                OSReport("changeNormalMgRewards: Impossible normal minigame score: %d\n", GWPlayerCoinWinGet(i));
+                GWPlayerCoinWinSet(i, 0);
+                break;
         }
     }
 }

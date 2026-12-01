@@ -38,7 +38,7 @@ Vec lbl_2_data_3C = { 0, 1, -1 };
 Vec lbl_2_data_48 = { 0, 0, 0 };
 
 s32 lbl_2_bss_11C;
-OMOBJ **lbl_2_bss_118;
+OMOBJ **players_question;
 OMOBJ *lbl_2_bss_114;
 OMOBJ *lbl_2_bss_110;
 OMOBJ *lbl_2_bss_10C;
@@ -130,7 +130,7 @@ void ObjectSetup(void)
     lbl_2_bss_114->work[0] = 0;
     lbl_2_bss_110 = omAddObjEx(lbl_2_bss_1C, 10, 0, 0, -1, fn_2_70C);
     omMakeGroupEx(lbl_2_bss_1C, 0, 4);
-    lbl_2_bss_118 = omGetGroupMemberListEx(lbl_2_bss_1C, 0);
+    players_question = omGetGroupMemberListEx(lbl_2_bss_1C, 0);
     omMakeGroupEx(lbl_2_bss_1C, 1, 28);
     for (i = 0; i < 4; i++) {
         object = omAddObjEx(lbl_2_bss_1C, 1200, 4, 10, 0, fn_2_3B24);
@@ -174,9 +174,9 @@ void ObjectSetup(void)
 
 void fn_2_70C(OMOBJ *object)
 {
-    s32 temp_r31;
-    M401WorkPlayer *temp_r30;
-    s16 temp_r29;
+    s32 i;
+    M401WorkPlayer *player_data;
+    s16 max_score;
     switch (lbl_2_bss_120) {
         case 0:
             break;
@@ -193,26 +193,26 @@ void fn_2_70C(OMOBJ *object)
             if (lbl_2_bss_114 == NULL) {
                 lbl_2_bss_114 = omAddObjEx(HuPrcCurrentGet(), 1000, 0, 0, -1, fn_2_C130);
                 lbl_2_bss_114->work[0] = 0;
-                temp_r29 = 0;
+                max_score = 0;
                 lbl_2_bss_BA = 0;
-                for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-                    temp_r30 = lbl_2_bss_118[temp_r31]->data;
-                    lbl_2_bss_118[temp_r31]->objFunc = fn_2_48A0;
-                    temp_r30->unk0 = 5;
-                    temp_r30->unk68 = 0;
-                    if (temp_r30->unk72 > temp_r29) {
-                        temp_r29 = temp_r30->unk72;
+                for (i = 0; i < 4; i++) {
+                    player_data = players_question[i]->data;
+                    players_question[i]->objFunc = fn_2_48A0;
+                    player_data->unk0 = 5;
+                    player_data->has_won = 0;
+                    if (player_data->score > max_score) {
+                        max_score = player_data->score;
                     }
-                    lbl_2_bss_B2[temp_r31] = -1;
-                    lbl_2_bss_AA[temp_r31] = -1;
+                    lbl_2_bss_B2[i] = -1;
+                    lbl_2_bss_AA[i] = -1;
                 }
-                if (temp_r29 > 0) {
-                    for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-                        temp_r30 = lbl_2_bss_118[temp_r31]->data;
-                        if (temp_r30->unk72 == temp_r29) {
-                            lbl_2_bss_AA[lbl_2_bss_BA] = GWPlayerCfg[temp_r31].character;
-                            lbl_2_bss_B2[lbl_2_bss_BA++] = temp_r31;
-                            temp_r30->unk68 = 1;
+                if (max_score > 0) {
+                    for (i = 0; i < 4; i++) {
+                        player_data = players_question[i]->data;
+                        if (player_data->score == max_score) {
+                            lbl_2_bss_AA[lbl_2_bss_BA] = GWPlayerCfg[i].character;
+                            lbl_2_bss_B2[lbl_2_bss_BA++] = i;
+                            player_data->has_won = 1;
                         }
                     }
                 }
@@ -374,9 +374,9 @@ void fn_2_11D0(OMOBJ *object)
     M401WorkPlayer *sp8;
     temp_r31 = object->data;
     for (i = 0; i < 4; i++) {
-        sp8 = lbl_2_bss_118[i]->data;
+        sp8 = players_question[i]->data;
         if (temp_r31->unk130[i]) {
-            temp_r28 = lbl_2_bss_118[i];
+            temp_r28 = players_question[i];
             sp18.x = temp_r28->trans.x;
             sp18.y = temp_r28->trans.y;
             sp18.z = temp_r28->trans.z;
@@ -396,7 +396,7 @@ void fn_2_11D0(OMOBJ *object)
             }
         }
         if (temp_r31->unk138[i]) {
-            temp_r28 = lbl_2_bss_118[i];
+            temp_r28 = players_question[i];
             sp18.x = temp_r28->trans.x;
             sp18.y = temp_r28->trans.y;
             sp18.z = temp_r28->trans.z;
@@ -425,8 +425,8 @@ void fn_2_15C4(s16 arg0)
     s32 temp_r30;
     M401WorkPlayer *temp_r29;
     temp_r31 = lbl_2_bss_E0->data;
-    temp_r29 = lbl_2_bss_118[arg0]->data;
-    temp_r30 = temp_r29->unk72;
+    temp_r29 = players_question[arg0]->data;
+    temp_r30 = temp_r29->score;
     espBankSet(temp_r31->unk8[arg0][0], temp_r30 / 10);
     espBankSet(temp_r31->unk8[arg0][1], temp_r30 % 10);
 }
@@ -437,7 +437,7 @@ void fn_2_169C(s16 arg0)
     s32 i;
     M401WorkPlayer *temp_r28;
     temp_r31 = lbl_2_bss_E0->data;
-    temp_r28 = lbl_2_bss_118[arg0]->data;
+    temp_r28 = players_question[arg0]->data;
     for (i = 0; i < 2; i++) {
         espDispOn(temp_r31->unk50[arg0][i]);
     }
@@ -456,7 +456,7 @@ void fn_2_1858(s16 arg0, s16 arg1)
     M401WorkPlayer *temp_r29;
     s32 i;
     temp_r31 = lbl_2_bss_E0->data;
-    temp_r29 = lbl_2_bss_118[arg0]->data;
+    temp_r29 = players_question[arg0]->data;
     for (i = 0; i < 2; i++) {
         espDispOn(temp_r31->unk68[arg0][i]);
     }
@@ -468,9 +468,9 @@ void fn_2_1858(s16 arg0, s16 arg1)
     espBankSet(temp_r31->unk68[arg0][1], arg1);
     temp_r31->unk138[arg0] = 45;
     temp_r31->unk140[arg0] = arg1;
-    temp_r29->unk72 -= arg1;
-    if (temp_r29->unk72 < 0) {
-        temp_r29->unk72 = 0;
+    temp_r29->score -= arg1;
+    if (temp_r29->score < 0) {
+        temp_r29->score = 0;
     }
 }
 
@@ -1079,7 +1079,7 @@ void fn_2_3B24(OMOBJ *object)
         object->mdlId[3] = Hu3DModelCreateFile(DATA_MAKE_NUM(DATADIR_M401, 0x27));
     }
     else {
-        object->mdlId[2] = Hu3DModelLink(lbl_2_bss_118[0]->mdlId[2]);
+        object->mdlId[2] = Hu3DModelLink(players_question[0]->mdlId[2]);
         object->mdlId[3] = Hu3DModelCreateFile(DATA_MAKE_NUM(DATADIR_M401, 0x27));
     }
     Hu3DModelAttrSet(object->mdlId[3], HU3D_MOTATTR_PAUSE);
@@ -1105,7 +1105,7 @@ void fn_2_3B24(OMOBJ *object)
     temp_r31->unk24.y = lbl_2_data_2C8[temp_r29].y;
     temp_r31->unk24.z = 800 + lbl_2_data_2C8[temp_r29].z;
     temp_r31->unk6A = 0;
-    temp_r31->unk72 = 0;
+    temp_r31->score = 0;
     temp_r31->unk74 = 0;
     temp_r31->unk78 = 0;
     temp_r31->unk7A = 0;
@@ -1299,7 +1299,7 @@ void fn_2_48A0(OMOBJ *object)
             if (object->trans.y <= 890) {
                 object->trans.y = 890;
                 if (lbl_2_bss_BA) {
-                    if (temp_r31->unk68) {
+                    if (temp_r31->has_won) {
                         temp_r31->unk0 = 16;
                     }
                     else {
@@ -1478,7 +1478,7 @@ void fn_2_48A0(OMOBJ *object)
             break;
 
         case 14:
-            if (temp_r31->unk68) {
+            if (temp_r31->has_won) {
                 if (lbl_2_bss_BA == 1) {
                     object->trans.y = 1030 + temp_r29->unk4;
                 }
@@ -1503,7 +1503,7 @@ void fn_2_48A0(OMOBJ *object)
             break;
 
         case 15:
-            if (temp_r31->unk68) {
+            if (temp_r31->has_won) {
                 if (lbl_2_bss_BA == 1) {
                     object->trans.y = 1030 + temp_r29->unk4;
                 }
@@ -1719,8 +1719,8 @@ void fn_2_65FC(OMOBJ *object)
         temp_f29 = 800;
     }
     for (temp_r29 = 0; temp_r29 < 4; temp_r29++) {
-        if (lbl_2_bss_118[temp_r29] != object) {
-            temp_r28 = lbl_2_bss_118[temp_r29];
+        if (players_question[temp_r29] != object) {
+            temp_r28 = players_question[temp_r29];
             temp_r31 = temp_r28->data;
             temp_f24 = VECMagPoint(temp_f31 - temp_r31->unkC.x, temp_f30 - temp_r31->unkC.y, temp_f29 - temp_r31->unkC.z);
             if (temp_f24 < 127.0f) {
@@ -1870,10 +1870,10 @@ void fn_2_6C94(OMOBJ *object, s8 *x, s8 *y, u16 *btn)
         sp38.y = object->trans.y;
         sp38.z = object->trans.z;
         for (temp_r27 = 0; temp_r27 < 4; temp_r27++) {
-            if (lbl_2_bss_118[temp_r27] != object) {
-                sp20.x = lbl_2_bss_118[temp_r27]->trans.x;
-                sp20.y = lbl_2_bss_118[temp_r27]->trans.y;
-                sp20.z = lbl_2_bss_118[temp_r27]->trans.z;
+            if (players_question[temp_r27] != object) {
+                sp20.x = players_question[temp_r27]->trans.x;
+                sp20.y = players_question[temp_r27]->trans.y;
+                sp20.z = players_question[temp_r27]->trans.z;
                 VECSubtract(&sp38, &sp20, &sp2C);
                 temp_f31 = VECMag(&sp2C) - 110.0f;
                 if (temp_f31 < 110.0f) {
@@ -2539,14 +2539,14 @@ OMOBJ *fn_2_A0B0(OMOBJ *object)
         float temp_f31;
         float temp_f30;
         float temp_f29;
-        temp_r31 = lbl_2_bss_118[temp_r30];
+        temp_r31 = players_question[temp_r30];
         spC = temp_r31->data;
         temp_f31 = temp_r31->trans.x - object->trans.x;
         temp_f30 = temp_r31->trans.y - object->trans.y;
         temp_f29 = 0.4f * (temp_r31->trans.z - object->trans.z);
         temp_f27 = VECMagPoint(temp_f31, temp_f30, temp_f29);
         if (temp_f27 < temp_f26) {
-            temp_r29 = lbl_2_bss_118[temp_r30];
+            temp_r29 = players_question[temp_r30];
             temp_f26 = temp_f27;
         }
     }
@@ -2746,10 +2746,10 @@ void fn_2_BD90(OMOBJ *object)
 
                 lbl_2_bss_10C->objFunc = fn_2_34B8;
                 for (temp_r27 = 0; temp_r27 < 4; temp_r27++) {
-                    temp_r26 = lbl_2_bss_118[temp_r27]->data;
+                    temp_r26 = players_question[temp_r27]->data;
                     temp_r26->unk58.z = 0;
                     temp_r26->unkC.z = 800;
-                    lbl_2_bss_118[temp_r27]->objFunc = fn_2_5CC0;
+                    players_question[temp_r27]->objFunc = fn_2_5CC0;
                     object->trans.x = object->trans.y = object->trans.z = 0;
                 }
                 lbl_2_bss_108->objFunc = fn_2_8868;
@@ -2764,11 +2764,13 @@ void fn_2_BD90(OMOBJ *object)
 
 void fn_2_C130(OMOBJ *object)
 {
-    M401WorkPlayer *temp_r31;
-    s32 temp_r30;
+    M401WorkPlayer *player_data;
+    s32 i;
     HU3DLIGHT *temp_r28;
     Vec sp14;
     Vec sp8;
+    // Extra
+    s32 score[ARRAY_COUNT(GWPlayer)];
     switch (object->work[0]) {
         case 0:
             if (!MGSeqStatGet(lbl_2_bss_C0)) {
@@ -2808,33 +2810,41 @@ void fn_2_C130(OMOBJ *object)
             Hu3DShadowPosSet(&lbl_2_data_30, &lbl_2_data_3C, &lbl_2_data_48);
             HuAudAUXVolSet(-1, -1);
             fn_2_2ED0(lbl_2_bss_10C);
-            for (temp_r30 = 0; temp_r30 < 4; temp_r30++) {
-                temp_r31 = lbl_2_bss_118[temp_r30]->data;
-                temp_r31->unk50->work[0] = 1;
-                temp_r31->unk6C = 0;
-                CharMotionSet(((M401WorkPlayer *)(lbl_2_bss_118[temp_r30]->data))->unk86, lbl_2_bss_118[temp_r30]->mtnId[4]);
-                Hu3DModelAttrReset(lbl_2_bss_118[temp_r30]->mdlId[0], HU3D_MOTATTR_LOOP);
-                lbl_2_bss_118[temp_r30]->objFunc = fn_2_48A0;
-                Hu3DModelAmbSet(lbl_2_bss_118[temp_r30]->mdlId[0], 0.7f, 0.7f, 0.7f);
-                omSetTra(lbl_2_bss_118[temp_r30], -225.0f + (temp_r30 * 150), 740, 400);
-                omSetRot(lbl_2_bss_118[temp_r30], 0, 0, 0);
-                if (temp_r31->unk68) {
+            for (i = 0; i < 4; i++) {
+                player_data = players_question[i]->data;
+                player_data->unk50->work[0] = 1;
+                player_data->unk6C = 0;
+                CharMotionSet(((M401WorkPlayer *)(players_question[i]->data))->unk86, players_question[i]->mtnId[4]);
+                Hu3DModelAttrReset(players_question[i]->mdlId[0], HU3D_MOTATTR_LOOP);
+                players_question[i]->objFunc = fn_2_48A0;
+                Hu3DModelAmbSet(players_question[i]->mdlId[0], 0.7f, 0.7f, 0.7f);
+                omSetTra(players_question[i], -225.0f + (i * 150), 740, 400);
+                omSetRot(players_question[i], 0, 0, 0);
+                if (player_data->has_won) {
                     if (lbl_2_bss_BA == 1) {
-                        temp_r31->unk0 = 10;
-                        temp_r31->unk58.x = 13;
+                        player_data->unk0 = 10;
+                        player_data->unk58.x = 13;
                     }
                     else {
-                        temp_r31->unk58.x = 10;
-                        temp_r31->unk0 = 6;
+                        player_data->unk58.x = 10;
+                        player_data->unk0 = 6;
                     }
-                    OSReport("GetCoin:%d\n", temp_r30);
-                    GWPlayerCoinWinSet(temp_r30, 10);
+                    OSReport("GetCoin:%d\n", i);
+                    // GWPlayerCoinWinSet(i, 10);
                 }
                 else {
-                    temp_r31->unk58.x = 10;
-                    temp_r31->unk0 = 6;
+                    player_data->unk58.x = 10;
+                    player_data->unk0 = 6;
                 }
             }
+
+            // extra
+            for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+                player_data = players_question[i]->data;
+                score[i] = player_data->score;
+            }
+            setMGRank(score);
+
             fn_2_26E0(lbl_2_bss_10C);
             object->work[0] = 2;
             lbl_2_bss_F4->work[0] = 1;
@@ -3295,9 +3305,9 @@ void fn_2_E6E8(OMOBJ *object)
             }
         }
         for (temp_r29 = 0; temp_r29 < 4; temp_r29++) {
-            sp44.x = lbl_2_bss_118[temp_r29]->trans.x;
-            sp44.y = lbl_2_bss_118[temp_r29]->trans.y;
-            sp44.z = lbl_2_bss_118[temp_r29]->trans.z;
+            sp44.x = players_question[temp_r29]->trans.x;
+            sp44.y = players_question[temp_r29]->trans.y;
+            sp44.z = players_question[temp_r29]->trans.z;
             VECSubtract(&temp_r31->unk34[temp_r30], &sp44, &sp38);
             if (!(VECDotProduct(&sp38, &temp_r31->unk38[temp_r30]) > 0)) {
                 temp_f30 = VECMag(&sp38) - 200;

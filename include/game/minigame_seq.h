@@ -1,7 +1,9 @@
 #ifndef _GAME_MINIGAME_SEQ_H
 #define _GAME_MINIGAME_SEQ_H
 
+#include "game/gamework_data.h"
 #include "game/object.h"
+#include "types.h"
 #include <stdarg.h>
 
 #define MG_SEQ_TYPE_TIMER 1
@@ -116,6 +118,49 @@ s32 MGSeqUpdateRecord(SeqWork *work);
 
 s32 MGSeqInitFlip(SeqWork *work, va_list params);
 s32 MGSeqUpdateFlip(SeqWork *work);
+
+// Extra
+static void setMGRank(s32 score[ARRAY_COUNT(GWPlayer)]) {
+	u8 tie;
+    s32 mg_rank[ARRAY_COUNT(GWPlayer)];
+    s32 i;
+    s32 j;
+
+	// Check if it's a tie
+	tie = TRUE;
+    for (i = 0; i < 4; i++) {
+		if (score[i] != 0) {
+			tie = FALSE;
+			break;
+		}
+    }
+	if (tie) {
+		for (i = 0; i < 4; i++) {
+			GWPlayerCoinWinSet(i, 0);
+		}
+		return;
+	}
+
+    for (i = 0; i < 4; i++) {
+        mg_rank[i] = 0;
+        for (j = 0; j < 4; j++) {
+            if (score[j] > score[i]) {
+                mg_rank[i]++;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (mg_rank[i] == 0) {
+            GWPlayerCoinWinSet(i, 10);
+        } else if (mg_rank[i] == 1) {
+            GWPlayerCoinWinSet(i, 3);
+        } else if (mg_rank[i] == 2) {
+            GWPlayerCoinWinSet(i, 2);
+        } else { // 4th player
+            GWPlayerCoinWinSet(i, 0);
+        }
+    }
+}
 
 extern OMOVL mgSeqOvlPrev;
 

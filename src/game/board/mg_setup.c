@@ -20,9 +20,9 @@
 // structs
 typedef struct structActiveMG {
     s16 unk_00;
-    s8  unk_02;
+    s8  mg_id;
     s8  unk_03;
-    s32 unk_04;
+    s32 mg_name;
 } structActiveMG;
 
 typedef struct unkSubstructR31 {
@@ -171,7 +171,7 @@ static void ExecMGSetup(void) {
 	GWLuckyValueSet(1);
     for (var_r31 = 0; var_r31 < ARRAY_COUNT(activeMG); var_r31++) {
         activeMG[var_r31].unk_00 = -1;
-        activeMG[var_r31].unk_04 = 0;
+        activeMG[var_r31].mg_name = 0;
     }
     BoardPlayerMoveAwayStartCurr(GWPlayer[GWSystem.player_curr].space_curr, 1);
     BoardCameraMoveSet(0);
@@ -299,19 +299,19 @@ static void ExecMGSetup(void) {
 
 static void DetermineMGList(bitcopy* arg0) {
     MgInfo* var_r31; // IMPORTANT: For minigame selection
-    s32 temp_r23;
-    s32 var_r30;
+    s32 mg_id;
+    s32 game_id;
     s16* var_r28;
     s32 var_r22;
     s32 var_r21;
     s32 var_r24;
     s32 var_r27;
-    u32 temp_r20;
-    s32 var_r29;
-    u32 var_r19;
-    s32 temp_r18;
-    u32* temp_r26;
-    s16* temp_r25;
+    u32 mg_name;
+    s32 mg_count;
+    u32 mg_count_2;
+    s32 mg_dll;
+    u32* mg_list_names;
+    s16* mg_list_ids;
 
     var_r24 = 0;
     var_r31 = mgInfoTbl;
@@ -323,19 +323,19 @@ static void DetermineMGList(bitcopy* arg0) {
         }
     }
     mgListAll[var_r24] = -1;
-    temp_r26 = HuMemDirectMallocNum(HEAP_HEAP, var_r27 * 4, HU_MEMNUM_OVL);
-    temp_r25 = HuMemDirectMallocNum(HEAP_HEAP, var_r27 * 2, HU_MEMNUM_OVL);
+    mg_list_names = HuMemDirectMallocNum(HEAP_HEAP, var_r27 * 4, HU_MEMNUM_OVL);
+    mg_list_ids = HuMemDirectMallocNum(HEAP_HEAP, var_r27 * 2, HU_MEMNUM_OVL);
     var_r31 = mgInfoTbl;
     
-    for (var_r29 = var_r30 = 0; var_r30 < var_r27; var_r30++, var_r31++) {
+    for (mg_count = game_id = 0; game_id < var_r27; game_id++, var_r31++) {
         // if ((mgType == var_r31->type) && (var_r31->ovl != 0x29)) {
         if (mgType == var_r31->type) { // Don't let the list exclude beach volley
-            if ((GWMGListGet() != 2) || (GWMGCustomGet(var_r30 + 0x191) != 0)) {
+            if ((GWMGListGet() != 2) || (GWMGCustomGet(game_id + 0x191) != 0)) {
                 if (GWMGListGet() == 1) {
                     var_r21 = 0;
                     var_r28 = &mgListAll[0];
                     while (*var_r28 != -1) {
-                        if (var_r30 + 0x191 == *var_r28) {
+                        if (game_id + 0x191 == *var_r28) {
                             var_r21 = 1;
                             break;
                         }
@@ -343,43 +343,43 @@ static void DetermineMGList(bitcopy* arg0) {
                     }
                     if (var_r21 != 0) continue;
                 }
-                temp_r26[var_r29] = var_r31->name_mess;
-                temp_r25[var_r29] = var_r30;
-                var_r29++;
+                mg_list_names[mg_count] = var_r31->name_mess;
+                mg_list_ids[mg_count] = game_id;
+                mg_count++;
             }
         }
     }
 
-    var_r19 = var_r29;
-    var_r30 = 0;
-    while (var_r30 < arg0->field01_bit0) {
-        var_r29 = BoardRandMod(var_r19);
-        temp_r20 = temp_r26[var_r29];
-        temp_r23 = temp_r25[var_r29];
-        temp_r18 = temp_r23 + 0x191;
+    mg_count_2 = mg_count;
+    game_id = 0;
+    while (game_id < arg0->field01_bit0) {
+        mg_count = BoardRandMod(mg_count_2);
+        mg_name = mg_list_names[mg_count];
+        mg_id = mg_list_ids[mg_count];
+        mg_dll = mg_id + 0x191;
 
-        if (GWMGListGet() == 2 || BoardMGSetupPlaySearch(mgType, temp_r18) == 0) {
+        if (GWMGListGet() == 2 || BoardMGSetupPlaySearch(mgType, mg_dll) == 0) {
             var_r22 = 0;
-            for (var_r29 = 0; var_r29 < var_r30; var_r29++) {
-                if (temp_r20 == activeMG[var_r29].unk_04) {
+            for (mg_count = 0; mg_count < game_id; mg_count++) {
+                if (mg_name == activeMG[mg_count].mg_name) {
                     var_r22 = 1;
                     break;
                 }
             }
             if (var_r22 == 0) {
-                if (GWMGAvailGet(temp_r23 + 0x191) == 0) {
-                    activeMG[var_r30].unk_03 = 0;
+                if (GWMGAvailGet(mg_id + 0x191) == 0) {
+                    activeMG[game_id].unk_03 = 0;
                 } else {
-                    activeMG[var_r30].unk_03 = 1;
+                    activeMG[game_id].unk_03 = 1;
                 }
-                activeMG[var_r30].unk_04 = temp_r20;
-                activeMG[var_r30].unk_02 = temp_r23;
-                var_r30++;
+                activeMG[game_id].mg_name = mg_name;
+                activeMG[game_id].mg_id = mg_id;
+                game_id++;
             }
         }
     }
-    HuMemDirectFree(temp_r26);
-    HuMemDirectFree(temp_r25);
+    HuMemDirectFree(mg_list_names);
+    HuMemDirectFree(mg_list_ids);
 }
 
 static void SetupStatusLayout(void) {
@@ -1063,7 +1063,7 @@ static void UpdateMGList(bitcopy* arg0, OMOBJ* arg1) {
             
             for (var_r23 = 0; var_r23 < arg0->field01_bit0; var_r23++) {
                 HuWinMesSizeCancelCRSet(1);
-                HuWinMesMaxSizeGet(1, &sp18[0], activeMG[var_r23].unk_04);
+                HuWinMesMaxSizeGet(1, &sp18[0], activeMG[var_r23].mg_name);
                 var_f25 = 152.0f;
                 var_f24 = 280.0f + (var_r23 * 0x18);
                 temp_r3 = HuWinCreate(var_f25, var_f24, sp18[0], sp18[1], 0);
@@ -1072,7 +1072,7 @@ static void UpdateMGList(bitcopy* arg0, OMOBJ* arg1) {
                 HuWinDispOff(temp_r3);
                 HuWinAttrSet(temp_r3, 0x100);
                 if (activeMG[var_r23].unk_03 != 0) {
-                    sp14 = activeMG[var_r23].unk_04;
+                    sp14 = activeMG[var_r23].mg_name;
                 } else {
                     sp14 = MAKE_MESSID(9, 1);
                 }
@@ -1144,8 +1144,8 @@ static void UpdateMGList(bitcopy* arg0, OMOBJ* arg1) {
             hiliteTimer = 0;
             hiliteShowF = 1;
             hiliteBlinkLen = 5;
-            mgNext = activeMG[cursorPos].unk_02;
-            HuWinMesSet(activeMG[cursorPos].unk_00, activeMG[cursorPos].unk_04);
+            mgNext = activeMG[cursorPos].mg_id;
+            HuWinMesSet(activeMG[cursorPos].unk_00, activeMG[cursorPos].mg_name);
             return;
         case 4:
             if (arg0->unk_03++ > 0x78U) {
@@ -1303,7 +1303,7 @@ void BoardMGSetupTutorialExec(void) {
     
     for (var_r26 = 0; var_r26 < ARRAY_COUNT(activeMG); var_r26++) {
         activeMG[var_r26].unk_00 = -1;
-        activeMG[var_r26].unk_04 = 0;
+        activeMG[var_r26].mg_name = 0;
     }
     
     CreateMGSetup();

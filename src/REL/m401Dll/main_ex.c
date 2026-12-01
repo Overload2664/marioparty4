@@ -336,24 +336,24 @@ void fn_2_113AC(OMOBJ *object)
     }
     for (temp_r29 = 0; temp_r29 < 4; temp_r29++) {
         float dist;
-        temp_r27 = lbl_2_bss_118[temp_r29];
+        temp_r27 = players_question[temp_r29];
         temp_r28 = temp_r27->data;
         if (temp_r28->unk78 != 0) {
             continue;
         }
         dist = VECDistanceXYZ(&object->trans, &temp_r27->trans);
         if (dist < 108.00001f) {
-            Hu3DMotionShiftSet(lbl_2_bss_118[temp_r29]->mdlId[0], lbl_2_bss_118[temp_r29]->mtnId[6], 0, 10, HU3D_MOTATTR_NONE);
+            Hu3DMotionShiftSet(players_question[temp_r29]->mdlId[0], players_question[temp_r29]->mtnId[6], 0, 10, HU3D_MOTATTR_NONE);
             HuAudFXPlay(1288);
             if (temp_r30->unk18 == 0) {
                 HuAudFXPlay(9);
-                temp_r28->unk72++;
+                temp_r28->score++;
                 omVibrate(temp_r28->unk4, 12, 6, 6);
             }
             else {
                 HuAudFXPlay(1292);
                 temp_r28->unk74 = 3;
-                temp_r28->unk72 += 3;
+                temp_r28->score += 3;
                 fn_2_169C(temp_r28->unk4);
                 omVibrate(temp_r28->unk4, 12, 4, 2);
             }
