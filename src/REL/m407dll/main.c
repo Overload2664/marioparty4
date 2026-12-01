@@ -16,7 +16,7 @@ typedef struct unkDominationData5 {
 /* 0x0A */ char unk_0A[6];
 /* 0x10 */ s16 unk_10;
 /* 0x12 */ char unk_12[10];
-/* 0x1C */ s16 unk_1C[4];
+/* 0x1C */ s16 winners_player_idx[4];
 /* 0x24 */ s16 unk_24;
 /* 0x26 */ char unk_26[2];
 /* 0x28 */ Vec unk_28;
@@ -107,8 +107,8 @@ void fn_1_4980(HUPROCESS* arg0) {
     temp_r31->unk_08 = -1;
     temp_r31->unk_24 = 0;
     
-    for (i = 0; i < ARRAY_COUNT(temp_r31->unk_1C); i++) {
-        temp_r31->unk_1C[i] = -1;
+    for (i = 0; i < ARRAY_COUNT(temp_r31->winners_player_idx); i++) {
+        temp_r31->winners_player_idx[i] = -1;
     }
     
     fn_1_5F40(0);
@@ -331,14 +331,14 @@ void fn_1_53B8(void) {
     if (temp_r31->unk_04 == 40) {
         fn_1_404();
         for (i = 0; i < temp_r31->unk_24; i++) {
-            fn_1_2770(temp_r31->unk_1C[i]);
-            fn_1_568(temp_r31->unk_1C[i], 2, 60);
+            fn_1_2770(temp_r31->winners_player_idx[i]);
+            fn_1_568(temp_r31->winners_player_idx[i], 2, 60);
         }
     }
 
     if (temp_r31->unk_04 == 70) {
        for (i = 0; i < temp_r31->unk_24; i++) {
-            if (!(fn_1_508(temp_r31->unk_1C[i])) && (lbl_1_bss_3978 < fn_1_28D4())) {
+            if (!(fn_1_508(temp_r31->winners_player_idx[i])) && (lbl_1_bss_3978 < fn_1_28D4())) {
                 fn_1_4C3C(8);
                 return;
             }
@@ -380,11 +380,11 @@ void fn_1_5630(void) {
             temp_r31->unk_06 = MGSeqDrawCreate();
             HuAudSStreamPlay(4);
         } else {
-            temp_r31->unk_06 = MGSeqWinCreate(fn_1_4C0(temp_r31->unk_1C[0]), fn_1_4C0(temp_r31->unk_1C[1]), fn_1_4C0(temp_r31->unk_1C[2]), fn_1_4C0(temp_r31->unk_1C[3]));
-            for (i = 0; i < ARRAY_COUNT(temp_r31->unk_1C); i++) {
-                if (temp_r31->unk_1C[i] != -1) {
-                    fn_1_3C4(temp_r31->unk_1C[i]);
-                    GWPlayerCoinWinAdd(temp_r31->unk_1C[i], 10);
+            temp_r31->unk_06 = MGSeqWinCreate(fn_1_4C0(temp_r31->winners_player_idx[0]), fn_1_4C0(temp_r31->winners_player_idx[1]), fn_1_4C0(temp_r31->winners_player_idx[2]), fn_1_4C0(temp_r31->winners_player_idx[3]));
+            for (i = 0; i < ARRAY_COUNT(temp_r31->winners_player_idx); i++) {
+                if (temp_r31->winners_player_idx[i] != -1) {
+                    fn_1_3C4(temp_r31->winners_player_idx[i]);
+                    // GWPlayerCoinWinAdd(temp_r31->winners_player_idx[i], 10);
                 }
             }
             HuAudSStreamPlay(1);
@@ -401,32 +401,37 @@ void fn_1_5630(void) {
 s16 fn_1_5804(void) {
     f32 var_f31;
     f32 var_f30;
-    s16 temp_r28;
+    s16 cur_score;
     s16 temp_r3;
-    s16 var_r29;
+    s16 max_score;
     s32 i;
     s32 var_r27;
     s32 var_r26;
     s32 var_r30;
     unkDominationData5* temp_r31;
+    // Extra
+    s32 score[ARRAY_COUNT(GWPlayer)];
 
     var_r27 = 0;
     var_r26 = 0;
     temp_r31 = lbl_1_bss_397C->data;
-    var_r29 = 0;
+    max_score = 0;
 
     for (i = 0; i < 4; i++) {
-        temp_r28 = fn_1_28B8(i);
-        if (temp_r28 > var_r29) {
-            var_r29 = temp_r28;
+        cur_score = fn_1_28B8(i);
+        if (cur_score > max_score) {
+            max_score = cur_score;
         }
+
+        // Extra
+        score[i] = cur_score;
     }
 
     for (i = 0; i < 4; i++) {
-        temp_r28 = fn_1_28B8(i);
-        if (var_r29 == temp_r28) {
-            if (var_r29 > 0) {
-                temp_r31->unk_1C[temp_r31->unk_24++] = i;
+        cur_score = fn_1_28B8(i);
+        if (max_score == cur_score) {
+            if (max_score > 0) {
+                temp_r31->winners_player_idx[temp_r31->unk_24++] = i;
                 fn_1_388(i, 1);
             }
             if (var_r27 == 0) {
@@ -441,18 +446,21 @@ s16 fn_1_5804(void) {
         }        
     }
 
+    // Extra
+    setMGRank(score);
+
     if (var_r26 == 0) {
         var_f30 = var_f31;
     }
 
     temp_r31->unk_28.x = (600.0f - (0.5f * (var_f30 + var_f31)));
     temp_r31->unk_28.y = 250.0f;
-    temp_r31->unk_28.z = (200.0f * ((s16) var_r29 + 2));
+    temp_r31->unk_28.z = (200.0f * ((s16) max_score + 2));
     temp_r31->unk_34.x = -42.0f;
     temp_r31->unk_34.y = -720.0f;
     temp_r31->unk_34.z = 0.0f;
     temp_r31->unk_40 = lbl_1_data_2DC[(s32) ((var_f30 - var_f31) / 400.0f)];
-    return var_r29;
+    return max_score;
 }
 
 void fn_1_5A80(void) {
