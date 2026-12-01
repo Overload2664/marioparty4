@@ -60,7 +60,7 @@ typedef struct {
     /* 0x10 */ float unk10;
     /* 0x14 */ float unk14;
     /* 0x18 */ float unk18;
-    /* 0x1C */ float unk1C;
+    /* 0x1C */ float to_end;
     /* 0x20 */ float unk20;
     /* 0x24 */ float unk24;
     /* 0x28 */ float unk28;
@@ -73,8 +73,8 @@ typedef struct {
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
+    /* 0x50 */ s32 weird_progress;
+    /* 0x54 */ s32 player_idx;
     /* 0x58 */ s32 unk58;
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 unk60;
@@ -270,6 +270,9 @@ static UnkData234Struct lbl_1_data_234[] = { { 0.0f, 0.0f, 0.0f, 0.0f, -1 }, { 2
     { 1.0f, 10.0f, 1.0f, 1.0f, -1 } };
 
 static s32 lbl_1_data_3C4[] = { 0x00000514, 0x00000515, 0x00000516, 0x00000517, 0x00000518 };
+
+// Extra
+static s32 score[ARRAY_COUNT(GWPlayer)];
 
 static void fn_1_0(void)
 {
@@ -746,9 +749,9 @@ static void fn_1_2880(UnkFn27A8Struct *arg0, OMOBJ *arg1)
     arg0->unk60 = 0;
     arg0->unk2C = 0.0f;
     arg0->unk30 = 0.0f;
-    arg0->unk1C = 670.0f;
+    arg0->to_end = 670.0f;
     arg0->unk20 = 0.0f;
-    arg0->unk24 = arg0->unk1C;
+    arg0->unk24 = arg0->to_end;
     arg0->unk08 = 0.0f;
     arg0->unk0C = 0.0f;
     arg0->unk10 = arg0->unk0C;
@@ -766,7 +769,7 @@ static void fn_1_2970(UnkFn27A8Struct *arg0, OMOBJ *arg1, u8 arg2)
 
     fn_1_1D18(arg1->mdlId[0], "motionC-stretch", &sp18);
     for (i = 0; i < 8; i++) {
-        temp_f31 = arg0->unk1C + 50.0f;
+        temp_f31 = arg0->to_end + 50.0f;
         spC.x = 20.0f * frandf() - 10.0f;
         spC.y = arg0->unk18;
         spC.z = 20.0f;
@@ -776,16 +779,16 @@ static void fn_1_2970(UnkFn27A8Struct *arg0, OMOBJ *arg1, u8 arg2)
         }
         temp_f31 = 3.0f * (30.0f * frandf() - 15.0f);
         spC.y += temp_f31 + 10.0f * (0.0f > temp_f31 ? -1 : 1);
-        fn_1_7AEC(arg0->unk54, &sp18, &spC);
+        fn_1_7AEC(arg0->player_idx, &sp18, &spC);
     }
 }
 
 static void fn_1_2B30(UnkFn27A8Struct *arg0, OMOBJ *arg1, OMOBJ *arg2)
 {
-    arg0->unk50 = 0;
-    arg0->unk20 = (770.0f - arg0->unk1C) / (REFRESH_RATE * 0.3f);
+    arg0->weird_progress = 0;
+    arg0->unk20 = (770.0f - arg0->to_end) / (REFRESH_RATE * 0.3f);
     arg0->unk0C = Hu3DMotionTimeGet(arg2->mdlId[0]);
-    Hu3DMotionTimeSet(lbl_1_bss_54[arg0->unk54]->mdlId[0], 0.0f);
+    Hu3DMotionTimeSet(lbl_1_bss_54[arg0->player_idx]->mdlId[0], 0.0f);
     Hu3DMotionSpeedSet(arg1->mdlId[0], 1.0f);
     Hu3DModelAttrReset(arg1->mdlId[0], HU3D_MOTATTR_LOOP | HU3D_MOTATTR_PAUSE);
     Hu3DMotionShiftSet(arg1->mdlId[0], arg1->mtnId[7], 0.0f, 8.0f, HU3D_MOTATTR_NONE);
@@ -799,19 +802,19 @@ static u8 fn_1_2DBC(UnkFn27A8Struct *arg0, OMOBJ *arg1)
     float var_f30;
     float var_f29;
 
-    arg0->unk50++;
-    var_f30 = 90.0f * (arg0->unk50 / (VERSION_NTSC ? 18.0f : 15.000001f));
+    arg0->weird_progress++;
+    var_f30 = 90.0f * (arg0->weird_progress / (VERSION_NTSC ? 18.0f : 15.000001f));
     var_f29 = arg0->unk0C * (1.0 - sind(var_f30));
     Hu3DMotionTimeSet(arg1->mdlId[0], var_f29);
     fn_1_1D18(arg1->mdlId[0], "motionC-stretch", &sp20);
     arg0->unk28 = sp20.y - arg0->unk14 + 388.0f;
-    arg0->unk1C += arg0->unk20;
-    if ((REFRESH_RATE * 0.3f) < arg0->unk50) {
-        arg0->unk20 = (670.0f - arg0->unk1C) / 20.0f;
+    arg0->to_end += arg0->unk20;
+    if ((REFRESH_RATE * 0.3f) < arg0->weird_progress) {
+        arg0->unk20 = (670.0f - arg0->to_end) / 20.0f;
         Hu3DModelAttrReset(arg1->mdlId[0], HU3D_MOTATTR_LOOP | HU3D_MOTATTR_PAUSE);
         Hu3DMotionSet(arg1->mdlId[0], arg1->mtnId[2]);
         Hu3DMotionTimeSet(arg1->mdlId[0], 20.0f);
-        omVibrate(arg0->unk54, 12, 4, 2);
+        omVibrate(arg0->player_idx, 12, 4, 2);
         HuAudFXPlay(0x50F);
         fn_1_2970(arg0, arg1, 0);
         return 1;
@@ -823,9 +826,9 @@ static void fn_1_313C(UnkFn27A8Struct *arg0, OMOBJ *arg1)
 {
     Vec sp8;
 
-    arg0->unk1C += arg0->unk20;
-    if (670.0f > arg0->unk1C) {
-        arg0->unk1C = 670.0f;
+    arg0->to_end += arg0->unk20;
+    if (670.0f > arg0->to_end) {
+        arg0->to_end = 670.0f;
     }
     fn_1_1D18(arg1->mdlId[0], "motionC-stretch", &sp8);
     arg0->unk28 = sp8.y - arg0->unk14 + 388.0f;
@@ -857,16 +860,18 @@ static void fn_1_3204(OMOBJ *arg0)
                 break;
         }
         Hu3DMotionSpeedSet(arg0->mdlId[0], 1.0f);
-        if (lbl_1_bss_26 == temp_r31->unk54) {
-            GWPlayerCoinWinSet(temp_r31->unk54, 10);
+        // Extra
+        if (lbl_1_bss_26 == temp_r31->player_idx) {
+            // GWPlayerCoinWinSet(temp_r31->player_idx, 10);
         }
+        score[temp_r31->player_idx] = -temp_r31->to_end;
         arg0->objFunc = fn_1_43D8;
         return;
     }
     if (lbl_1_bss_58->work[0] == 1006) {
-        temp_r29 = lbl_1_bss_48[temp_r31->unk54];
+        temp_r29 = lbl_1_bss_48[temp_r31->player_idx];
         if (temp_r31->unk60 < 19) {
-            if (GWPlayerCfg[temp_r31->unk54].iscom) {
+            if (GWPlayerCfg[temp_r31->player_idx].iscom) {
                 var_r26 = fn_1_27A8(temp_r31);
             }
             else {
@@ -881,7 +886,7 @@ static void fn_1_3204(OMOBJ *arg0)
                     temp_r31->unk0C = 0.0f;
                     temp_r31->unk10 = temp_r31->unk0C;
                     temp_r31->unk20 = 0.0f;
-                    temp_r31->unk24 = temp_r31->unk1C;
+                    temp_r31->unk24 = temp_r31->to_end;
                     HuAudFXPlay(0x50E);
                     Hu3DMotionShiftSet(arg0->mdlId[0], arg0->mtnId[5], 0.0f, 2.0f, HU3D_MOTATTR_LOOP);
                 }
@@ -897,7 +902,7 @@ static void fn_1_3204(OMOBJ *arg0)
                             HuAudFXPlay(temp_r28->unk10);
                         }
                         temp_r31->unk2C += 1.0f;
-                        Hu3DMotionTimeSet(lbl_1_bss_54[temp_r31->unk54]->mdlId[0], temp_r28->unk04);
+                        Hu3DMotionTimeSet(lbl_1_bss_54[temp_r31->player_idx]->mdlId[0], temp_r28->unk04);
                         temp_f31 = temp_r28->unk08 - temp_r28[-1].unk08;
                         temp_f31 *= 1.0f - temp_r31->unk2C / temp_r28->unk00;
                         temp_r31->unk24 = 670.0f - 450.0f * (temp_r28->unk08 - temp_f31);
@@ -905,7 +910,7 @@ static void fn_1_3204(OMOBJ *arg0)
                         temp_f31 *= 1.0f - temp_r31->unk2C / temp_r28->unk00;
                         temp_r31->unk10 = (temp_r28->unk0C - temp_f31) * Hu3DMotionMaxTimeGet(temp_r29->mdlId[0]);
                         temp_f31 = temp_r31->unk60 / 20.0f;
-                        temp_r31->unk20 = temp_f31 * (temp_r31->unk24 - temp_r31->unk1C);
+                        temp_r31->unk20 = temp_f31 * (temp_r31->unk24 - temp_r31->to_end);
                         temp_r31->unk08 = temp_f31 * (temp_r31->unk10 - temp_r31->unk0C);
                         if (temp_r28->unk00 <= temp_r31->unk2C) {
                             temp_r31->unk60++;
@@ -919,15 +924,15 @@ static void fn_1_3204(OMOBJ *arg0)
                             temp_r31->unk2C = 0.0f;
                             temp_r31->unk30 = 0.0f;
                             if (temp_r31->unk60 >= 19) {
-                                temp_r31->unk1C = temp_r31->unk24;
+                                temp_r31->to_end = temp_r31->unk24;
                                 temp_r31->unk20 = 0.0f;
                                 temp_r31->unk0C = temp_r31->unk10;
                                 temp_r31->unk08 = 0.0f;
                                 if (lbl_1_bss_26 < 0) {
-                                    lbl_1_bss_26 = temp_r31->unk54;
+                                    lbl_1_bss_26 = temp_r31->player_idx;
                                 }
                                 else if (frandmod(100) > 50) {
-                                    lbl_1_bss_26 = temp_r31->unk54;
+                                    lbl_1_bss_26 = temp_r31->player_idx;
                                 }
                             }
                         }
@@ -937,10 +942,10 @@ static void fn_1_3204(OMOBJ *arg0)
                         fn_1_2B30(temp_r31, arg0, temp_r29);
                     }
                     else {
-                        if (temp_r31->unk1C > temp_r31->unk24) {
-                            temp_r31->unk1C += temp_r31->unk20;
-                            if (temp_r31->unk1C <= temp_r31->unk24) {
-                                temp_r31->unk1C = temp_r31->unk24;
+                        if (temp_r31->to_end > temp_r31->unk24) {
+                            temp_r31->to_end += temp_r31->unk20;
+                            if (temp_r31->to_end <= temp_r31->unk24) {
+                                temp_r31->to_end = temp_r31->unk24;
                             }
                         }
                         if (temp_r31->unk0C < temp_r31->unk10) {
@@ -955,17 +960,17 @@ static void fn_1_3204(OMOBJ *arg0)
                 case 2017:
                     if (fn_1_2DBC(temp_r31, temp_r29) != 0) {
                         temp_r31->unk4C = 2018;
-                        temp_r31->unk50 = 2 * REFRESH_RATE;
+                        temp_r31->weird_progress = 2 * REFRESH_RATE;
                     }
                     break;
                 case 2018:
                     fn_1_313C(temp_r31, temp_r29);
-                    temp_r31->unk50 -= 1.0f;
-                    if (temp_r31->unk50 == 32) {
+                    temp_r31->weird_progress -= 1.0f;
+                    if (temp_r31->weird_progress == 32) {
                         Hu3DMotionSet(arg0->mdlId[0], arg0->mtnId[9]);
                         Hu3DMotionShiftSet(temp_r29->mdlId[0], temp_r29->mtnId[1], 0.0f, 20.0f, HU3D_MOTATTR_PAUSE);
                     }
-                    if (0.0f > temp_r31->unk50) {
+                    if (0.0f > temp_r31->weird_progress) {
                         fn_1_2880(temp_r31, arg0);
                     }
                     break;
@@ -973,10 +978,10 @@ static void fn_1_3204(OMOBJ *arg0)
                     OSReport("*** player mode error(%d)!!\n", temp_r31->unk4C);
                     break;
             }
-            if (lbl_1_bss_28 < temp_r31->unk1C) {
-                lbl_1_bss_28 = temp_r31->unk1C;
+            if (lbl_1_bss_28 < temp_r31->to_end) {
+                lbl_1_bss_28 = temp_r31->to_end;
             }
-            omSetTra(arg0, temp_r31->unk1C * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->unk1C * cosd(180.0f + temp_r31->unk18));
+            omSetTra(arg0, temp_r31->to_end * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->to_end * cosd(180.0f + temp_r31->unk18));
         }
     }
 }
@@ -1021,7 +1026,7 @@ static void fn_1_43D8(OMOBJ *arg0)
     s32 temp_r28;
 
     temp_r31 = arg0->data;
-    temp_r30 = lbl_1_bss_48[temp_r31->unk54];
+    temp_r30 = lbl_1_bss_48[temp_r31->player_idx];
     switch (temp_r31->unk4C) {
         case 2000:
             if (lbl_1_bss_58->work[0] == 1001) {
@@ -1030,7 +1035,7 @@ static void fn_1_43D8(OMOBJ *arg0)
             }
             break;
         case 2001:
-            temp_r31->unk1C -= 1.0f;
+            temp_r31->to_end -= 1.0f;
             if (Hu3DMotionEndCheck(arg0->mdlId[0])) {
                 temp_r31->unk4C++;
                 temp_r31->unk08 = 0.0f;
@@ -1051,7 +1056,7 @@ static void fn_1_43D8(OMOBJ *arg0)
             }
             if (786.0f > temp_r31->unk04) {
                 temp_r31->unk4C++;
-                if (temp_r31->unk54 == 0) {
+                if (temp_r31->player_idx == 0) {
                     HuAudFXPlay(0x50D);
                 }
                 Hu3DMotionShiftSet(arg0->mdlId[0], arg0->mtnId[3], 0.0f, 10.0f, HU3D_MOTATTR_NONE);
@@ -1062,26 +1067,26 @@ static void fn_1_43D8(OMOBJ *arg0)
             temp_r31->unk04 -= temp_r31->unk08;
             if (536.0f > temp_r31->unk04) {
                 temp_r31->unk4C++;
-                temp_r31->unk50 = 0;
+                temp_r31->weird_progress = 0;
                 temp_r31->unk04 = 536.0f;
                 Hu3DModelAttrReset(temp_r30->mdlId[0], HU3D_MOTATTR_PAUSE);
                 spE8.x = temp_r31->unk00 * sind(180.0f + temp_r31->unk18);
                 spE8.y = temp_r31->unk04;
                 spE8.z = temp_r31->unk00 * cosd(180.0f + temp_r31->unk18);
                 fn_1_7AEC(6, &spE8, NULL);
-                omVibrate(temp_r31->unk54, 12, 0xC, 0);
+                omVibrate(temp_r31->player_idx, 12, 0xC, 0);
             }
             break;
         case 2004:
-            temp_r31->unk50++;
-            if (70.0f < temp_r31->unk50) {
+            temp_r31->weird_progress++;
+            if (70.0f < temp_r31->weird_progress) {
                 temp_r31->unk4C++;
                 Hu3DMotionShiftSet(arg0->mdlId[0], arg0->mtnId[4], 0.0f, 10.0f, HU3D_MOTATTR_NONE);
             }
             break;
         case 2005:
-            temp_r31->unk50++;
-            if (130.0f == temp_r31->unk50) {
+            temp_r31->weird_progress++;
+            if (130.0f == temp_r31->weird_progress) {
                 if (lbl_1_bss_10 != 0) {
                     lbl_1_bss_10 = 0;
                     HuAudFXPlay(0x510);
@@ -1089,37 +1094,37 @@ static void fn_1_43D8(OMOBJ *arg0)
                 fn_1_2970(temp_r31, temp_r30, 0);
             }
             if (!Hu3DMotionEndCheck(arg0->mdlId[0])) {
-                temp_r31->unk1C -= 2.3f;
+                temp_r31->to_end -= 2.3f;
             }
             if (Hu3DMotionEndCheck(temp_r30->mdlId[0])) {
                 temp_r31->unk4C++;
-                temp_r31->unk50 = 0;
+                temp_r31->weird_progress = 0;
                 temp_r31->unk0C = 0.0f;
                 Hu3DMotionShiftSet(arg0->mdlId[0], arg0->mtnId[5], 0.0f, 10.0f, HU3D_MOTATTR_LOOP);
                 Hu3DMotionShiftSet(temp_r30->mdlId[0], temp_r30->mtnId[1], 0.0f, 10.0f, HU3D_MOTATTR_PAUSE);
             }
             break;
         case 2006:
-            if (temp_r31->unk50++ > 10) {
+            if (temp_r31->weird_progress++ > 10) {
                 temp_r31->unk4C++;
             }
             fn_1_1D18(temp_r30->mdlId[0], "motionC-stretch", &spE8);
             temp_r31->unk14 = spE8.y;
             break;
         case 2007:
-            temp_r31->unk1C -= 5.0f;
-            if (670.0f > temp_r31->unk1C) {
-                temp_f31 = (670.0f - temp_r31->unk1C) / 450.0f;
-                Hu3DMotionTimeSet(lbl_1_bss_54[temp_r31->unk54]->mdlId[0], 10.0f * temp_f31);
+            temp_r31->to_end -= 5.0f;
+            if (670.0f > temp_r31->to_end) {
+                temp_f31 = (670.0f - temp_r31->to_end) / 450.0f;
+                Hu3DMotionTimeSet(lbl_1_bss_54[temp_r31->player_idx]->mdlId[0], 10.0f * temp_f31);
                 temp_r28 = (s32)(10.0f * temp_f31) >> 1;
                 if (temp_r28 < 5 && temp_r31->unk44 != lbl_1_data_3C4[temp_r28]) {
                     temp_r31->unk44 = lbl_1_data_3C4[temp_r28];
                     HuAudFXPlay(temp_r31->unk44);
                 }
             }
-            if (470.0f > temp_r31->unk1C) {
+            if (470.0f > temp_r31->to_end) {
                 temp_r31->unk4C++;
-                temp_r31->unk1C = 470.0f;
+                temp_r31->to_end = 470.0f;
                 fn_1_2B30(temp_r31, arg0, temp_r30);
             }
             else {
@@ -1130,17 +1135,17 @@ static void fn_1_43D8(OMOBJ *arg0)
         case 2008:
             if (fn_1_2DBC(temp_r31, temp_r30) != 0) {
                 temp_r31->unk4C++;
-                temp_r31->unk50 = 2 * REFRESH_RATE;
+                temp_r31->weird_progress = 2 * REFRESH_RATE;
             }
             break;
         case 2009:
             fn_1_313C(temp_r31, temp_r30);
-            temp_r31->unk50 -= 1.0f;
-            if (temp_r31->unk50 == 32) {
+            temp_r31->weird_progress -= 1.0f;
+            if (temp_r31->weird_progress == 32) {
                 Hu3DMotionSet(arg0->mdlId[0], arg0->mtnId[9]);
                 Hu3DMotionShiftSet(temp_r30->mdlId[0], temp_r30->mtnId[1], 0.0f, 20.0f, HU3D_MOTATTR_PAUSE);
             }
-            if (0.0f > temp_r31->unk50) {
+            if (0.0f > temp_r31->weird_progress) {
                 lbl_1_bss_58->work[0]++;
                 fn_1_2880(temp_r31, arg0);
                 arg0->objFunc = fn_1_3204;
@@ -1148,7 +1153,7 @@ static void fn_1_43D8(OMOBJ *arg0)
             break;
 
         case 2010:
-            if (temp_r31->unk54 == lbl_1_bss_26) {
+            if (temp_r31->player_idx == lbl_1_bss_26) {
                 temp_r31->unk4C = 2012;
                 temp_r31->unk20 = 10.5f;
                 Hu3DModelAttrReset(arg0->mdlId[0], HU3D_MOTATTR_LOOP | HU3D_MOTATTR_PAUSE);
@@ -1168,14 +1173,14 @@ static void fn_1_43D8(OMOBJ *arg0)
             break;
 
         case 2012:
-            temp_r31->unk1C -= temp_r31->unk20;
-            if (0.0f > temp_r31->unk1C) {
-                temp_r31->unk1C = 0.0f;
+            temp_r31->to_end -= temp_r31->unk20;
+            if (0.0f > temp_r31->to_end) {
+                temp_r31->to_end = 0.0f;
             }
             temp_r31->unk20 -= 0.25f;
             if (0.0f > temp_r31->unk20) {
                 temp_r31->unk4C++;
-                temp_r31->unk50 = 0;
+                temp_r31->weird_progress = 0;
                 Hu3DMotionShiftSet(arg0->mdlId[0], arg0->mtnId[9], 0.0f, 20.0f, HU3D_MOTATTR_NONE);
             }
             if (4.5f <= temp_r31->unk20) {
@@ -1183,8 +1188,8 @@ static void fn_1_43D8(OMOBJ *arg0)
             }
             break;
         case 2013:
-            temp_r31->unk50++;
-            temp_f23 = 90.0f * (temp_r31->unk50 / 20.0f);
+            temp_r31->weird_progress++;
+            temp_f23 = 90.0f * (temp_r31->weird_progress / 20.0f);
             temp_f31 = sind(temp_f23) * sind(temp_f23);
             if (180.0f > temp_r31->unk18) {
                 temp_r31->unk24 = temp_r31->unk18 + -temp_r31->unk18 * temp_f31;
@@ -1193,24 +1198,24 @@ static void fn_1_43D8(OMOBJ *arg0)
                 temp_r31->unk24 = temp_r31->unk18 + (360.0f - temp_r31->unk18) * temp_f31;
             }
             omSetRot(arg0, 0.0f, temp_r31->unk24, 0.0f);
-            if (20.0f <= temp_r31->unk50) {
+            if (20.0f <= temp_r31->weird_progress) {
                 temp_r31->unk4C = 2011;
             }
             break;
         case 2014:
             if (fn_1_2DBC(temp_r31, temp_r30) != 0) {
                 temp_r31->unk4C++;
-                temp_r31->unk50 = 2 * REFRESH_RATE;
+                temp_r31->weird_progress = 2 * REFRESH_RATE;
             }
             break;
         case 2015:
             fn_1_313C(temp_r31, temp_r30);
-            temp_r31->unk50 -= 1.0f;
-            if (temp_r31->unk50 == 32) {
+            temp_r31->weird_progress -= 1.0f;
+            if (temp_r31->weird_progress == 32) {
                 Hu3DMotionSet(arg0->mdlId[0], arg0->mtnId[9]);
                 Hu3DMotionShiftSet(temp_r30->mdlId[0], temp_r30->mtnId[1], 0.0f, 20.0f, HU3D_MOTATTR_PAUSE);
             }
-            if (0.0f > temp_r31->unk50) {
+            if (0.0f > temp_r31->weird_progress) {
                 temp_r31->unk4C = 2011;
             }
             break;
@@ -1218,12 +1223,12 @@ static void fn_1_43D8(OMOBJ *arg0)
             OSReport("*** player mode error(%d)!!\n", temp_r31->unk4C);
             break;
     }
-    omSetTra(arg0, temp_r31->unk1C * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->unk1C * cosd(180.0f + temp_r31->unk18));
+    omSetTra(arg0, temp_r31->to_end * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->to_end * cosd(180.0f + temp_r31->unk18));
     omSetTra(temp_r30, temp_r31->unk00 * sind(180.0f + temp_r31->unk18), temp_r31->unk04, temp_r31->unk00 * cosd(180.0f + temp_r31->unk18));
-    if (lbl_1_bss_58->work[0] < 1008 && temp_r31->unk54 == lbl_1_bss_26) {
-        lbl_1_bss_1B8.x = temp_r31->unk1C * sind(180.0f + temp_r31->unk18);
+    if (lbl_1_bss_58->work[0] < 1008 && temp_r31->player_idx == lbl_1_bss_26) {
+        lbl_1_bss_1B8.x = temp_r31->to_end * sind(180.0f + temp_r31->unk18);
         lbl_1_bss_1B8.y = 508.0f;
-        lbl_1_bss_1B8.z = temp_r31->unk1C * cosd(180.0f + temp_r31->unk18);
+        lbl_1_bss_1B8.z = temp_r31->to_end * cosd(180.0f + temp_r31->unk18);
         lbl_1_bss_1D0.x = lbl_1_bss_1B8.x;
         lbl_1_bss_1D0.y = lbl_1_bss_1B8.y + 270.0f;
         lbl_1_bss_1D0.z = lbl_1_bss_1B8.z + 850.0f;
@@ -1238,9 +1243,9 @@ static void fn_1_63C8(OMOBJ *arg0)
     s32 i;
 
     temp_r31 = arg0->data;
-    temp_r31->unk54 = arg0->work[0];
-    temp_r31->unk58 = GWPlayerCfg[temp_r31->unk54].character;
-    temp_r31->unk5C = GWPlayerCfg[temp_r31->unk54].pad_idx;
+    temp_r31->player_idx = arg0->work[0];
+    temp_r31->unk58 = GWPlayerCfg[temp_r31->player_idx].character;
+    temp_r31->unk5C = GWPlayerCfg[temp_r31->player_idx].pad_idx;
     temp_r31->unk4C = 2000;
     temp_r31->unk60 = 0;
     temp_r31->unk28 = 388.0f;
@@ -1268,14 +1273,14 @@ static void fn_1_63C8(OMOBJ *arg0)
     Hu3DModelAttrSet(arg0->mdlId[0], HU3D_MOTATTR_LOOP);
     Hu3DModelLayerSet(arg0->mdlId[0], 3);
     Hu3DMotionSet(arg0->mdlId[0], arg0->mtnId[0]);
-    temp_r31->unk18 = 135.0f + 90.0f * temp_r31->unk54;
-    temp_r31->unk1C = 895.0f;
-    omSetTra(arg0, temp_r31->unk1C * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->unk1C * cosd(180.0f + temp_r31->unk18));
+    temp_r31->unk18 = 135.0f + 90.0f * temp_r31->player_idx;
+    temp_r31->to_end = 895.0f;
+    omSetTra(arg0, temp_r31->to_end * sind(180.0f + temp_r31->unk18), temp_r31->unk28, temp_r31->to_end * cosd(180.0f + temp_r31->unk18));
     omSetRot(arg0, 0.0f, temp_r31->unk18, 0.0f);
     Hu3DModelShadowSet(arg0->mdlId[0]);
     Hu3DModelAttrReset(arg0->mdlId[0], HU3D_ATTR_DISPOFF);
-    if (GWPlayerCfg[temp_r31->unk54].iscom) {
-        switch (GWPlayerCfg[temp_r31->unk54].diff) {
+    if (GWPlayerCfg[temp_r31->player_idx].iscom) {
+        switch (GWPlayerCfg[temp_r31->player_idx].diff) {
             case 0:
                 temp_r31->unk34 = 26;
                 temp_r31->unk3C = 90;
@@ -1878,6 +1883,9 @@ static void fn_1_9AF4(OMOBJ *arg0)
     s32 i;
 
     if (WipeStatGet() == 0) {
+        // Extra
+        setMGRank(score);
+        
         if (lbl_1_bss_1AA >= 0) {
             MGSeqKill(lbl_1_bss_1AA);
         }
