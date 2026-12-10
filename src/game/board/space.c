@@ -765,6 +765,7 @@ static s32 ExecPipeSpace(s32 player, s32 space)
     s32 mot_disable;
     BoardSpace *space_ptr;
     mot_disable = 0;
+    // Important
     if (BoardPlayerSizeGet(player) != 1) {
         return 0;
     }

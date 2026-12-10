@@ -1,3 +1,4 @@
+#include "data_num/win.h"
 #include "dolphin/types.h"
 #include "game/board/block.h"
 #include "game/board/fortune.h"
@@ -100,6 +101,7 @@ static void ExecItemChanceCharm(void);
 static void ExecItemWackyWatch(void);
 static void ExecItemPlunderChest(void);
 static void ExecItemGaddbrush(void);
+static void ExecItemSkeletonKey(void);
 //
 static void LampParticleUpdate(HU3DMODEL *model, HU3DPARTICLE *particle, Mtx matrix);
 static void GenieParticleUpdate(HU3DMODEL *model, HU3DPARTICLE *particle, Mtx matrix);
@@ -145,13 +147,13 @@ static s32 itemMotTbl[2] = { DATA_MAKE_NUM(DATADIR_BOARD, 117), -1 };
 static void (*itemFuncTbl[])(void) = { ExecItemMini, ExecItemMega, ExecItemMiniSuper, ExecItemMegaSuper, ExecItemHammer, ExecItemPipe, ExecItemSwap,
     ExecItemSpark, ExecItemLight, ExecItemWhistle, ExecItemBowser, ExecItemBooBall, ExecItemGenie, ExecItemBag, ExecItemBowserPhone, ExecItemMushroom,
     ExecItemGoldenMushroom, ExecItemHiddenBlockCard, ExecItemCellularShopper, ExecItemBarterBox, ExecItemSuperWarpPipe, ExecItemChanceCharm, ExecItemWackyWatch,
-    ExecItemPlunderChest, ExecItemGaddbrush };
+    ExecItemPlunderChest, ExecItemGaddbrush, ExecItemSkeletonKey };
 
 static void (*itemRestoreFuncTbl[])(void)
     = { RestoreItemMini, RestoreItemMega, RestoreItemMiniSuper, RestoreItemMegaSuper, RestoreItemNull, RestoreItemNull, RestoreItemNull,
           RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemBowser, RestoreItemNull, RestoreItemNull, RestoreItemNull, 
           RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull,
-        RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull};
+        RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull};
 // 3D models
 // static s32 itemMdlTbl[] = { DATA_MAKE_NUM(DATADIR_BOARD, 109), DATA_MAKE_NUM(DATADIR_BOARD, 110), DATA_MAKE_NUM(DATADIR_BOARD, 111),
 //     DATA_MAKE_NUM(DATADIR_BOARD, 112), DATA_MAKE_NUM(DATADIR_BOARD, 113), DATA_MAKE_NUM(DATADIR_BOARD, 114), DATA_MAKE_NUM(DATADIR_BOARD, 115),
@@ -1298,7 +1300,7 @@ static void ExecItemSpark(void)
 
 static void ExecItemLight(void)
 {
-    s16 temp_r31;
+    s16 choice;
 
     HuAudFXPlay(0x350);
     ItemShowProc(NULL, NULL);
@@ -1308,9 +1310,9 @@ static void ExecItemLight(void)
         BoardComKeySetRight();
     }
     BoardWinWait();
-    temp_r31 = BoardWinChoiceGet();
+    choice = BoardWinChoiceGet();
     BoardWinKill();
-    if (temp_r31 == -1 || temp_r31 == 0) {
+    if (choice == -1 || choice == 0) {
         BoardPlayerItemAdd(boardItemUser, currItem);
     }
     HuPrcKill(NULL);
@@ -2969,6 +2971,44 @@ static void ExecItemGaddbrush(void)
     for (var_r31 = 0; var_r31 < var_r28 / 2; var_r31++) {
         BoardModelKill(sp54[var_r31]);
         BoardModelKill(sp54[var_r31 + 3]);
+    }
+    HuPrcKill(NULL);
+    while (1) {
+        HuPrcVSleep();
+    }
+}
+
+static void ExecItemSkeletonKey(void)
+{
+    s16 choice;
+
+    HuAudFXPlay(0x350);
+    ItemShowProc(NULL, NULL);
+    BoardWinCreateChoice(4, 3604608, 19, 0);
+    // BoardWinInsertMesSet(MAKE_MESSID(8, 8), 3);
+    if (GWPlayer[currItemRestore].com) {
+        BoardComKeySetRight();
+    }
+    BoardWinWait();
+    choice = BoardWinChoiceGet();
+    BoardWinKill();
+    if (choice == 1 || choice == -1) {
+        BoardWinCreate(4, 3604609, 19);
+        if (!GWPlayer[currItemRestore].com) {
+            BoardWinKeyWait();
+        }
+        BoardWinWait();
+        BoardWinKill();
+
+        BoardPlayerItemAdd(boardItemUser, currItem);
+        GWPlayer[currItemRestore].ex_state.items_used--;
+    } else {
+        BoardWinCreate(4, 3604610, 19);
+        if (!GWPlayer[currItemRestore].com) {
+            BoardWinKeyWait();
+        }
+        BoardWinWait();
+        BoardWinKill();
     }
     HuPrcKill(NULL);
     while (1) {

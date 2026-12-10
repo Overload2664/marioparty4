@@ -1,3 +1,4 @@
+#include "dolphin/types.h"
 #include "game/gamework_data.h"
 #include "types.h"
 #include "game/board/player.h"
@@ -1086,6 +1087,9 @@ static inline u32 BoardJunctionMaskGet(void)
     return junctionMask;
 }
 
+// Extra
+static u8 openGateKey = 0;
+
 static inline s32 GetLinkCount(s32 playerIdx, s32 boardIdx)
 {
     s32 i;
@@ -1095,6 +1099,12 @@ static inline s32 GetLinkCount(s32 playerIdx, s32 boardIdx)
     PlayerState *player;
     s32 color;
     s32 temp;
+    // Extra
+    s32 player_size;
+    player_size = BoardPlayerSizeGet(playerIdx);
+    if (openGateKey) {
+        player_size = 1;
+    }
 
     linkCount = 0;
     boardSpaceLink = BoardSpaceGet(0, boardIdx);
@@ -1105,16 +1115,15 @@ static inline s32 GetLinkCount(s32 playerIdx, s32 boardIdx)
     linkCount = boardSpaceLink->link_cnt;
     for (i = 0; i < boardSpaceLink->link_cnt; i++) {
         boardSpaceFlag = BoardSpaceGet(0, boardSpaceLink->link[i]);
-        if (((boardSpaceFlag->flag & 0x20000000) != 0 && (BoardPlayerSizeGet(playerIdx) != 1)) || ((boardSpaceFlag->flag & 0x02000000) != 0)
+        if (((boardSpaceFlag->flag & 0x20000000) != 0 && (player_size != 1)) || ((boardSpaceFlag->flag & 0x02000000) != 0)
             || ((boardSpaceFlag->flag & 0x04000000) != 0) || ((boardSpaceFlag->flag & BoardJunctionMaskGet()) != 0)) {
-
             linkCount--;
         }
     }
     return linkCount;
 }
 
-static void InitJunction(s32 arg0, s32 arg1, f32 arg8)
+static void InitJunction(s32 player_idx, s32 arg1, f32 arg8)
 {
     Vec sp68;
     Vec sp5C;
@@ -1123,7 +1132,7 @@ static void InitJunction(s32 arg0, s32 arg1, f32 arg8)
     f32 sp3C[2];
     s32 sp38;
     s16 sp20;
-    s16 spE;
+    s16 player_size;
     BoardSpace *temp_r26;
     BoardSpace *temp_r25;
     f32 var_f27;
@@ -1141,14 +1150,14 @@ static void InitJunction(s32 arg0, s32 arg1, f32 arg8)
             junctionArrowRot[var_r20] = -1;
         }
 
-        sp38 = GetLinkCount(arg0, arg1);
+        sp38 = GetLinkCount(player_idx, arg1);
         if (sp38 > 1) {
             var_r28 = omAddObjEx(boardObjMan, 0x100, 0, 0, -1, UpdateJunctionGfx);
             junctionObj = var_r28;
             temp_r29 = omObjGetWork(var_r28, bitcopy);
             temp_r29->field00_bit0 = 0;
             temp_r29->field00_bit7 = 0;
-            temp_r29->field00_bit1 = arg0;
+            temp_r29->field00_bit1 = player_idx;
             temp_r29->unk_02 = 0;
             temp_r29->field00_bit5 = 0;
             temp_r29->unk_01 = 0;
@@ -1165,12 +1174,16 @@ static void InitJunction(s32 arg0, s32 arg1, f32 arg8)
             }
             temp_r26 = BoardSpaceGet(0, arg1);
             BoardSpacePosGet(0, arg1, &sp68);
-            spE = BoardPlayerSizeGet(arg0);
+            player_size = BoardPlayerSizeGet(player_idx);
+            if (openGateKey) {
+                player_size = 1;
+            }
 
+            // Important
             for (var_r27 = 0, var_r22 = var_r27; var_r22 < temp_r26->link_cnt; var_r22++) {
                 if (temp_r26->link[var_r22] != 0) {
                     temp_r25 = BoardSpaceGet(0, temp_r26->link[var_r22]);
-                    if (((((temp_r25->flag & 0x20000000) == 0) != 0) || (spE == 1)) && ((temp_r25->flag & 0x02000000) == 0)
+                    if (((((temp_r25->flag & 0x20000000) == 0) != 0) || (player_size == 1)) && ((temp_r25->flag & 0x02000000) == 0)
                         && ((temp_r25->flag & 0x04000000) == 0)) {
                         if ((temp_r25->flag & BoardJunctionMaskGet()) == 0) {
                             BoardSpacePosGet(0, temp_r26->link[var_r22], &sp50);
@@ -1193,7 +1206,7 @@ static void InitJunction(s32 arg0, s32 arg1, f32 arg8)
                             if (sp20 == 0) {
                                 var_f29 = 100.0f;
                             }
-                            else if ((sp20 == 0xB4) && ((spE == 2) || (GWPlayer[arg0].bowser_suit != 0))) {
+                            else if ((sp20 == 0xB4) && ((player_size == 2) || (GWPlayer[player_idx].bowser_suit != 0))) {
                                 var_f29 = -100.0f;
                             }
                             temp_r29->unk_06[var_r27] = BoardModelCreate(DATA_MAKE_NUM(DATADIR_BOARD, 0), NULL, 1);
@@ -1508,10 +1521,10 @@ static inline s32 CheckArrowRot(float value)
     }
 }
 
-static s32 ExecJunction(s32 arg0, s16 *arg1)
+static s32 ExecJunction(s32 player_idx, s16 *next_space)
 {
     f32 spE4[10];
-    s16 spD0[10];
+    s16 next_spaces_candid[10];
     Vec spC4;
     Vec spB8;
     Vec spAC;
@@ -1520,43 +1533,93 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
     s32 sp84;
     PlayerState *sp30;
     s8 sp8;
-    s32 var_r28;
-    s32 var_r24;
+    s32 i;
+    s32 port;
     BoardSpace *var_r22;
     s32 var_r21;
     u32 var_r20;
     f32 var_f29;
     f32 var_f28;
+    // Extra
+    s32 player_size;
+    u8 key_option;
+    s32 key_slot_idx;
+    player_size = BoardPlayerSizeGet(player_idx);
 
     sp8C = -1;
     memset(spE4, 0, 40);
-    memset(spD0, 0, 20);
-    sp30 = BoardPlayerGet(arg0);
+    memset(next_spaces_candid, 0, 20);
+    sp30 = BoardPlayerGet(player_idx);
     var_r22 = BoardSpaceGet(0, sp30->space_curr);
     sp84 = BoardSpaceCountGet(0);
-    BoardPlayerPosGet(arg0, &spAC);
-    var_r24 = GWPlayer[arg0].port;
+    BoardPlayerPosGet(player_idx, &spAC);
+    port = GWPlayer[player_idx].port;
 
-    for (var_r28 = var_r21 = 0; var_r28 < var_r22->link_cnt; var_r28++) {
-        if ((BoardSpaceFlagGet(0, var_r22->link[var_r28]) & 0x06000000) == 0) {
-            if ((BoardSpaceFlagGet(0, var_r22->link[var_r28]) & 0x20000000) == 0 || (BoardPlayerSizeGet(arg0) == 1)) {
-                spD0[var_r21++] = var_r22->link[var_r28];
+    // Important
+    for (i = var_r21 = 0; i < var_r22->link_cnt; i++) {
+        if ((BoardSpaceFlagGet(0, var_r22->link[i]) & 0x06000000) == 0) {
+            // Extra
+            if ((BoardSpaceFlagGet(0, var_r22->link[i]) & 0x20000000) != 0) {
+                BoardPlayerIdleSet(player_idx);
+                key_slot_idx = BoardPlayerItemFind(player_idx, BOARD_ITEM_SKELETON_KEY);
+                if (key_slot_idx != -1 && player_size != 1) {
+                    BoardWinCreateChoice(4, 3604604, 19, 0);
+                    BoardWinAttrSet(0x10);
+
+                    if (GWPlayer[player_idx].com) {
+                        BoardComKeySetUp();
+                    }
+
+                    BoardWinWait();
+                    BoardWinKill();
+
+                    key_option = BoardWinChoiceGet();
+                    if (key_option == 0) {
+                        openGateKey = 1;
+                        player_size = 1;
+                        GWPlayer[player_idx].ex_state.items_used++;
+                        GWPlayer[player_idx].ex_state.items_used = MIN(GWPlayer[player_idx].ex_state.items_used, 999);
+
+                        BoardWinCreate(4, 3604605, 19);
+                        BoardWinAttrSet(0x10);
+
+                        if (!GWPlayer[player_idx].com) {
+                            BoardWinKeyWait();
+                        }
+                        BoardWinWait();
+                        BoardWinKill();
+
+                        BoardPlayerItemRemove(player_idx, key_slot_idx);
+                    } else if (key_option == 1) {
+                        openGateKey = 0;
+                    } else {
+                        // TODO(me): Implement view map
+                        openGateKey = 0;
+                    }
+                }
+            }
+            if ((BoardSpaceFlagGet(0, var_r22->link[i]) & 0x20000000) == 0 || (player_size == 1)) {
+                next_spaces_candid[var_r21++] = var_r22->link[i];
             }
         }
     }
     if (var_r21 == 1) {
-        *arg1 = spD0[0];
+        *next_space = next_spaces_candid[0];
+        // Extra
+        openGateKey = 0;
         return 0;
     }
     if (var_r21 <= 0) {
-        *arg1 = var_r22->link[0];
+        *next_space = var_r22->link[0];
+        // Extra
+        openGateKey = 0;
         return 0;
     }
 
-    for (var_r28 = 0; var_r28 < var_r21; var_r28++) {
-        sp88 = BoardSpaceGet(0, spD0[var_r28]);
+    for (i = 0; i < var_r21; i++) {
+        sp88 = BoardSpaceGet(0, next_spaces_candid[i]);
         if (!sp88) {
-            spD0[var_r28] = 0;
+            next_spaces_candid[i] = 0;
         }
         else {
             VECSubtract(&sp88->pos, &spAC, &spB8);
@@ -1567,13 +1630,13 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
             if (var_f29 > 360.0f) {
                 var_f29 -= 360.0f;
             }
-            spE4[var_r28] = 45.0f * ((22.0f + var_f29) / 45.0f);
+            spE4[i] = 45.0f * ((22.0f + var_f29) / 45.0f);
         }
     }
     var_f28 = -1.0f;
     sp8 = 0;
-    InitJunction(arg0, sp30->space_curr, var_f28);
-    BoardPlayerIdleSet(arg0);
+    InitJunction(player_idx, sp30->space_curr, var_f28);
+    BoardPlayerIdleSet(player_idx);
     HuPrcSleep(10);
     while (1) {
 
@@ -1587,9 +1650,9 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
             }
             boardTutorialDirInputTime -= 1;
         }
-        else if (GWPlayer[arg0].com != 0) {
+        else if (GWPlayer[player_idx].com != 0) {
             if (sp8 == 0) {
-                BoardComJunctionInputGet(arg0, &spC4, var_r21, &spE4[0]);
+                BoardComJunctionInputGet(player_idx, &spC4, var_r21, &spE4[0]);
                 var_r20 = 0;
             }
             else if (sp8 > 6U) {
@@ -1598,24 +1661,24 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
             sp8++;
         }
         else {
-            if (abs(HuPadStkX[var_r24]) > 10) {
-                spC4.x = HuPadStkX[var_r24];
+            if (abs(HuPadStkX[port]) > 10) {
+                spC4.x = HuPadStkX[port];
             }
             else {
                 spC4.x = 0.0f;
             }
-            if (abs(HuPadStkY[var_r24]) > 10) {
-                spC4.z = HuPadStkY[var_r24];
+            if (abs(HuPadStkY[port]) > 10) {
+                spC4.z = HuPadStkY[port];
             }
             else {
                 spC4.z = 0.0f;
             }
-            var_r20 = HuPadBtnDown[var_r24];
+            var_r20 = HuPadBtnDown[port];
         }
         if (var_r20 == 0x100) {
             var_f29 = JunctionArrowRotGetCurr();
-            var_r28 = GetDefaultDirection(var_f29, spE4, var_r21);
-            *arg1 = spD0[var_r28];
+            i = GetDefaultDirection(var_f29, spE4, var_r21);
+            *next_space = next_spaces_candid[i];
             StopJunctionPlayer(1);
             sp8C = 0;
             break;
@@ -1623,15 +1686,15 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
         else if (var_r20 == 0x20 || var_r20 == 0x10) {
             HuAudFXPlay(1);
             BoardRollDispSet(0);
-            BoardPlayerIdleSet(arg0);
+            BoardPlayerIdleSet(player_idx);
             StopJunctionPlayer(0);
             if (var_r20 == 0x10) {
-                BoardViewMapExec(arg0);
+                BoardViewMapExec(player_idx);
             }
             else if (var_r20 == 0x20) {
-                BoardViewOverheadExec(arg0);
+                BoardViewOverheadExec(player_idx);
             }
-            InitJunction(arg0, sp30->space_curr, var_f28);
+            InitJunction(player_idx, sp30->space_curr, var_f28);
             BoardRollDispSet(1);
         }
         else {
@@ -1648,22 +1711,22 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
                     RestoreJunction(var_f29, 1);
                 }
 
-                for (var_r28 = 0; var_r28 < var_r21; var_r28++) {
-                    if (((45.0f + spE4[var_r28]) > var_f29) && ((spE4[var_r28] - 45.0f) < var_f29)) {
-                        *arg1 = (&spD0[0])[var_r28];
+                for (i = 0; i < var_r21; i++) {
+                    if (((45.0f + spE4[i]) > var_f29) && ((spE4[i] - 45.0f) < var_f29)) {
+                        *next_space = (&next_spaces_candid[0])[i];
                     }
                     if (var_f29 <= 360.0f) {
-                        if ((var_f29 >= 315.0f) && ((45.0f + (360.0f + spE4[var_r28])) > var_f29) && (((360.0f + spE4[var_r28]) - 45.0f) < var_f29)) {
-                            *arg1 = spD0[var_r28];
+                        if ((var_f29 >= 315.0f) && ((45.0f + (360.0f + spE4[i])) > var_f29) && (((360.0f + spE4[i]) - 45.0f) < var_f29)) {
+                            *next_space = next_spaces_candid[i];
                         }
                     }
                 }
             }
             else {
-                if (BoardPlayerMotGet(arg0) != 1) {
-                    BoardPlayerIdleSet(arg0);
+                if (BoardPlayerMotGet(player_idx) != 1) {
+                    BoardPlayerIdleSet(player_idx);
                 }
-                if (GWPlayer[arg0].bowser_suit != 0) {
+                if (GWPlayer[player_idx].bowser_suit != 0) {
                     BoardBowserSuitMotionSetWait();
                     BoardBowserSuitPlayerModelKill();
                 }
@@ -1671,6 +1734,9 @@ static s32 ExecJunction(s32 arg0, s16 *arg1)
             HuPrcVSleep();
         }
     }
+    // Extra
+    openGateKey = 0;
+
     return sp8C;
 }
 

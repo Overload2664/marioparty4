@@ -58,7 +58,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },
     {   //Luigi
         BOARD_ITEM_MAGIC_LAMP,
@@ -84,7 +85,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },   
     {   //Peach
         BOARD_ITEM_MAGIC_LAMP,
@@ -110,7 +112,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },   
     {   //Yoshi
         BOARD_ITEM_MAGIC_LAMP,
@@ -136,7 +139,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },    
     {   //Wario
         BOARD_ITEM_MAGIC_LAMP,
@@ -162,7 +166,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },   
     {   //DK
         BOARD_ITEM_MAGIC_LAMP,
@@ -188,7 +193,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },   
     {   //Daisy
         BOARD_ITEM_MAGIC_LAMP,
@@ -214,7 +220,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     },   
     {   //Waluigi
         BOARD_ITEM_MAGIC_LAMP,
@@ -240,7 +247,8 @@ static s8 comItemPreferTbl[CHARNO_MAX ][BOARD_ITEMS_END - 1] = {
         BOARD_ITEM_CHANCE_CHARM,
         BOARD_ITEM_WACKY_WATCH,
         BOARD_ITEM_PLUNDER_CHEST,
-        BOARD_ITEM_GADDBRUSH
+        BOARD_ITEM_GADDBRUSH,
+        BOARD_ITEM_SKELETON_KEY
     }
 };
 // Important
@@ -260,6 +268,7 @@ static UseCheckFunc comItemUseCheckFuncTbl[] = {
     CheckLampUse,
     NULL,
     // Extra (TODO: Make the checks for new items more sophisticated maybe)
+    CheckMiniUse,
     CheckMiniUse,
     CheckMiniUse,
     CheckMiniUse,
