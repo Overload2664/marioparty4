@@ -137,7 +137,7 @@ void fn_1_4E4(OMOBJ *object)
     var_r31->unk_24 = 0;
     var_r31->unk_28 = 0;
     var_r31->unk_08 = 0;
-    var_r31->unk_2C = 0;
+    var_r31->player_won_bitfield = 0;
     var_r31->unk_30 = 0;
     var_r31->unk_34 = 0;
     object->objFunc = fn_1_7A8;
@@ -390,16 +390,16 @@ OMOBJFUNC fn_1_216C(HUPROCESS *objman, OMOBJ *object)
 void fn_1_2188(OMOBJ *object)
 {
     s32 sp10[5];
-    UnkM410Struct *var_r27;
-    s32 var_r26;
-    u32 var_r25;
+    UnkM410Struct *game_data;
+    s32 player_idx;
+    u32 bitfield;
     s32 var_r24;
 
-    var_r27 = object->data;
+    game_data = object->data;
     fn_1_5A8(object);
 
-    var_r27->unk_24 = 1;
-    if (var_r27->unk_28 < REFRESH_RATE_F) {
+    game_data->unk_24 = 1;
+    if (game_data->unk_28 < REFRESH_RATE_F) {
 #if VERSION_PAL
         Center.y -= 100.0f / REFRESH_RATE_F;
 #else
@@ -407,11 +407,11 @@ void fn_1_2188(OMOBJ *object)
 #endif
     }
     if (lbl_1_bss_10 < 0) {
-        for (var_r24 = 0, var_r25 = 1, var_r26 = 0; var_r26 < 4; var_r25 *= 2, var_r26++) {
-            sp10[var_r26] = -1;
-            if (var_r27->unk_2C & var_r25) {
-                sp10[var_r24++] = GWPlayerCfg[var_r26].character;
-                GWPlayerCoinWinAdd(var_r26, 10);
+        for (var_r24 = 0, bitfield = 1, player_idx = 0; player_idx < 4; bitfield *= 2, player_idx++) {
+            sp10[player_idx] = -1;
+            if (game_data->player_won_bitfield & bitfield) {
+                sp10[var_r24++] = GWPlayerCfg[player_idx].character;
+                // GWPlayerCoinWinAdd(player_idx, 10);
             }
         }
         if (sp10[0] == -1) {
@@ -430,8 +430,8 @@ void fn_1_2188(OMOBJ *object)
         return;
     }
     if (!MGSeqStatGet(lbl_1_bss_10)) {
-        if (var_r27->unk_28 >= 3.5f * REFRESH_RATE_F) {
-            var_r27->unk_24 = 2;
+        if (game_data->unk_28 >= 3.5f * REFRESH_RATE_F) {
+            game_data->unk_24 = 2;
             fn_1_63C(object);
         }
     }
@@ -457,14 +457,14 @@ u32 fn_1_2834(void)
     return ((UnkM410Struct *)lbl_1_bss_24->data)->unk_24;
 }
 
-void fn_1_284C(s32 arg0)
+void set_player_won_bitfield(s32 arg0)
 {
-    ((UnkM410Struct *)lbl_1_bss_24->data)->unk_2C = arg0;
+    ((UnkM410Struct *)lbl_1_bss_24->data)->player_won_bitfield = arg0;
 }
 
-u32 fn_1_2864(void)
+u32 get_player_won_bitfield(void)
 {
-    return ((UnkM410Struct *)lbl_1_bss_24->data)->unk_2C;
+    return ((UnkM410Struct *)lbl_1_bss_24->data)->player_won_bitfield;
 }
 
 void fn_1_287C(s32 arg0)

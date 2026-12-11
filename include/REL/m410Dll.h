@@ -18,7 +18,7 @@ typedef struct UnkM410Struct {
     u32 unk_20;
     s32 unk_24;
     u32 unk_28;
-    s32 unk_2C;
+    s32 player_won_bitfield;
     s32 unk_30;
     s32 unk_34;
 } UnkM410Struct; // size 0x38
@@ -122,7 +122,7 @@ typedef struct UnkM410Struct8 {
 
 typedef struct UnkM410Struct9 {
     s32 unk_00;
-    s32 unk_04;
+    s32 player_score;
     u32 unk_08;
     float unk_0C;
     float unk_10;
@@ -190,7 +190,7 @@ typedef struct UnkM410Struct13 {
 } UnkM410Struct13; // size 0xE60
 
 typedef struct UnkM410Struct14 {
-    UnkM410Struct9 unk_00[4];
+    UnkM410Struct9 players_score[4];
     UnkM410Struct13 unk_120;
     u32 unk_F80;
     void *unk_F84;
@@ -201,8 +201,8 @@ s32 fn_1_27EC(void);
 u32 fn_1_2804(void);
 u32 fn_1_281C(void);
 u32 fn_1_2834(void);
-void fn_1_284C(s32 arg0);
-u32 fn_1_2864(void);
+void set_player_won_bitfield(s32 arg0);
+u32 get_player_won_bitfield(void);
 void fn_1_287C(s32 arg0);
 void fn_1_28AC(s32 arg0);
 s32 fn_1_28DC(void);

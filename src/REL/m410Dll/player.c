@@ -5,6 +5,7 @@
 #include "game/gamework_data.h"
 #include "game/hu3d.h"
 #include "game/memory.h"
+#include "game/minigame_seq.h"
 #include "game/object.h"
 #include "game/pad.h"
 #include "game/sprite.h"
@@ -338,7 +339,7 @@ void fn_1_88D8(OMOBJ *object)
             if (fn_1_2834() == 1) {
                 Hu3DModelHookReset(object->mdlId[0]);
                 Hu3DModelAttrSet(object->mdlId[1], HU3D_ATTR_DISPOFF);
-                if ((1 << object->work[0]) & fn_1_2864()) {
+                if ((1 << object->work[0]) & get_player_won_bitfield()) {
                     fn_1_9E0C(object, 8);
                 }
                 else {
@@ -812,7 +813,7 @@ void fn_1_A0A4(OMOBJ *object)
     var_r30->unk_F84 = HuMemDirectMallocNum(HEAP_HEAP, var_r30->unk_F80, HU_MEMNUM_OVL);
     DCFlushRange(var_r30->unk_F84, var_r30->unk_F80);
     fn_1_A9A4(&var_r30->unk_120);
-    var_r31 = var_r30->unk_00;
+    var_r31 = var_r30->players_score;
 
     for (var_r28 = 0; var_r28 < 4; var_r28++, var_r31++) {
         var_r31->unk_0C = sp8[lbl_1_bss_60[var_r28]][0];
@@ -846,75 +847,75 @@ void fn_1_A3C0(OMOBJ *object)
 {
     float var_f31;
 
-    UnkM410Struct9 *var_r31;
+    UnkM410Struct9 *players_data;
     UnkM410Struct8 *var_r30;
-    s32 var_r29;
+    s32 i;
     s32 var_r28;
-    UnkM410Struct14 *var_r27;
-    u32 var_r26;
-    s32 var_r25;
+    UnkM410Struct14 *data;
+    u32 max_score;
+    s32 player_won_bitfield;
 
-    var_r27 = object->data;
-    var_r31 = var_r27->unk_00;
+    data = object->data;
+    players_data = data->players_score;
 
-    for (var_r29 = 0; var_r29 < 4; var_r29++, var_r31++) {
-        switch (var_r31->unk_14) {
+    for (i = 0; i < 4; i++, players_data++) {
+        switch (players_data->unk_14) {
             case 0:
                 if (fn_1_281C() == 2) {
-                    var_r31->unk_14 = 1;
+                    players_data->unk_14 = 1;
                 }
                 break;
             case 1:
-                var_r31->unk_18 = 0;
-                var_r31->unk_20 = var_r31->unk_08 % 10;
-                var_r31->unk_1C = (var_r31->unk_08 / 10) % 10;
-                espDispOn(var_r31->unk_3C[0]);
-                espDispOn(var_r31->unk_3C[1]);
-                espDispOn(var_r31->unk_40);
-                espDispOn(var_r31->unk_42);
-                espDispOn(var_r31->unk_44);
-                espBankSet(var_r31->unk_3C[0], var_r31->unk_1C);
-                espBankSet(var_r31->unk_3C[1], var_r31->unk_20);
-                espBankSet(var_r31->unk_40, var_r31->unk_24);
-                if (var_r31->unk_00) {
-                    var_r31->unk_2C[0] = var_r31->unk_2C[1] = 0.5f;
-                    var_r31->unk_14++;
+                players_data->unk_18 = 0;
+                players_data->unk_20 = players_data->unk_08 % 10;
+                players_data->unk_1C = (players_data->unk_08 / 10) % 10;
+                espDispOn(players_data->unk_3C[0]);
+                espDispOn(players_data->unk_3C[1]);
+                espDispOn(players_data->unk_40);
+                espDispOn(players_data->unk_42);
+                espDispOn(players_data->unk_44);
+                espBankSet(players_data->unk_3C[0], players_data->unk_1C);
+                espBankSet(players_data->unk_3C[1], players_data->unk_20);
+                espBankSet(players_data->unk_40, players_data->unk_24);
+                if (players_data->unk_00) {
+                    players_data->unk_2C[0] = players_data->unk_2C[1] = 0.5f;
+                    players_data->unk_14++;
                 }
                 else {
-                    var_r31->unk_00 = 1;
-                    var_r31->unk_2C[0] = var_r31->unk_2C[1] = 1.0f;
-                    var_r31->unk_14 += 3;
+                    players_data->unk_00 = 1;
+                    players_data->unk_2C[0] = players_data->unk_2C[1] = 1.0f;
+                    players_data->unk_14 += 3;
                     break;
                 }
             case 2:
-                var_f31 = var_r31->unk_2C[0];
+                var_f31 = players_data->unk_2C[0];
                 var_f31 += REFRESH_FREQ * 6;
                 if (var_f31 >= 1.5f) {
-                    var_r31->unk_14++;
+                    players_data->unk_14++;
                 }
-                var_r31->unk_2C[0] = var_r31->unk_2C[1] = var_f31;
+                players_data->unk_2C[0] = players_data->unk_2C[1] = var_f31;
                 break;
             case 3:
-                var_f31 = var_r31->unk_2C[0];
+                var_f31 = players_data->unk_2C[0];
                 var_f31 -= REFRESH_FREQ * 6;
                 if (var_f31 <= 1.0f) {
                     var_f31 = 1.0f;
-                    var_r31->unk_14 = var_r31->unk_14 + 1;
+                    players_data->unk_14 = players_data->unk_14 + 1;
                 }
-                var_r31->unk_2C[0] = var_r31->unk_2C[1] = var_f31;
+                players_data->unk_2C[0] = players_data->unk_2C[1] = var_f31;
                 break;
         }
-        var_r31->unk_18++;
+        players_data->unk_18++;
 
         for (var_r28 = 0; var_r28 < 2; var_r28++) {
-            espPosSet(var_r31->unk_3C[var_r28], 34.0f + var_r31->unk_0C + (21.0f * var_r28), 2.0f + var_r31->unk_10);
-            espScaleSet(var_r31->unk_3C[var_r28], var_r31->unk_2C[var_r28], var_r31->unk_2C[var_r28]);
+            espPosSet(players_data->unk_3C[var_r28], 34.0f + players_data->unk_0C + (21.0f * var_r28), 2.0f + players_data->unk_10);
+            espScaleSet(players_data->unk_3C[var_r28], players_data->unk_2C[var_r28], players_data->unk_2C[var_r28]);
         }
-        espPosSet(var_r31->unk_40, var_r31->unk_0C, var_r31->unk_10 - 2.0f);
+        espPosSet(players_data->unk_40, players_data->unk_0C, players_data->unk_10 - 2.0f);
     }
-    var_r30 = var_r27->unk_120.unk_00;
+    var_r30 = data->unk_120.unk_00;
 
-    for (var_r29 = 0; var_r29 < 16; var_r29++, var_r30++) {
+    for (i = 0; i < 16; i++, var_r30++) {
         if (var_r30->unk_00) {
             var_r30->unk_00++;
             if (var_r30->unk_00 < REFRESH_RATE_F / 5) {
@@ -930,25 +931,29 @@ void fn_1_A3C0(OMOBJ *object)
         }
     }
     if (fn_1_281C() == 3) {
-        var_r25 = 0;
-        var_r31 = var_r27->unk_00;
-        var_r26 = 0;
+        s32 scores[4];
+        player_won_bitfield = 0;
+        players_data = data->players_score;
+        max_score = 0;
 
-        for (var_r29 = 0; var_r29 < 4; var_r29++, var_r31++) {
-            if (var_r31->unk_04 > var_r26) {
-                var_r26 = var_r31->unk_04;
+        for (i = 0; i < 4; i++, players_data++) {
+            scores[i] = players_data->player_score;
+            if (players_data->player_score > max_score) {
+                max_score = players_data->player_score;
             }
         }
-        if (var_r26) {
-            var_r31 = var_r27->unk_00;
+        if (max_score) {
+            players_data = data->players_score;
 
-            for (var_r29 = 0; var_r29 < 4; var_r29++, var_r31++) {
-                if (var_r31->unk_04 >= var_r26) {
-                    var_r25 |= 1 << var_r29;
+            for (i = 0; i < 4; i++, players_data++) {
+                if (players_data->player_score >= max_score) {
+                    player_won_bitfield |= 1 << i;
                 }
             }
         }
-        fn_1_284C(var_r25);
+        set_player_won_bitfield(player_won_bitfield);
+        // Extra
+        setMGRank(scores);
     }
 }
 
@@ -961,8 +966,8 @@ void fn_1_A828(u16 arg0, u16 arg1, u16 arg2)
 
     var_r27 = lbl_1_bss_74->data;
     if (fn_1_281C() == 2 || fn_1_281C() == 3) {
-        var_r30 = var_r27->unk_00;
-        var_r30[arg0].unk_04 += arg1;
+        var_r30 = var_r27->players_score;
+        var_r30[arg0].player_score += arg1;
         var_r30[arg0].unk_08 += arg1;
         var_r30[arg0].unk_14 = 1;
 
