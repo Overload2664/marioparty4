@@ -766,9 +766,9 @@ static s32 ExecPipeSpace(s32 player, s32 space)
     BoardSpace *space_ptr;
     mot_disable = 0;
     // Important
-    if (BoardPlayerSizeGet(player) != 1) {
-        return 0;
-    }
+    // if (BoardPlayerSizeGet(player) != 1) {
+    //     return 0;
+    // }
     BoardPlayerPosGet(player, &pos);
     pos.y += 200.0f;
     space_ptr = BoardSpaceGet(0, space);
