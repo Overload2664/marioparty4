@@ -177,16 +177,16 @@ extern s32 lbl_1_data_64 = -1;
 void fn_1_7D8(OMOBJ *object)
 {
     GXColor sp18[4] = { { 0xF0, 0x00, 0x00, 0xFF }, { 0x30, 0x60, 0xF0, 0xFF }, { 0xE0, 0xE0, 0x00, 0xFF }, { 0xFF, 0x80, 0x80, 0xFF } };
-    s32 sp8[4];
-    s32 var_r31;
-    s32 var_r30;
-    s32 var_r29;
-    s32 var_r28;
+    s32 scores[4];
+    s32 i;
+    s32 winner_count;
+    s32 player_idx;
+    s32 max_score;
     s32 var_r27;
     unkStruct2 *var_r25;
-    s16 temp_r24;
-    s16 temp_r23;
-    s16 var_r22;
+    s16 score_percent;
+    s16 coin_win;
+    s16 cur_coin_win;
 
     switch (lbl_1_bss_34A) {
         case 4:
@@ -233,70 +233,80 @@ void fn_1_7D8(OMOBJ *object)
             break;
         case 7:
             if (lbl_1_bss_342 == 0) {
-                for (var_r31 = 0; var_r31 < 4; var_r31++) {
-                    lbl_1_bss_4[var_r31].unk8 = espEntry(0x2E0010, 10, 0);
-                    espColorSet(lbl_1_bss_4[var_r31].unk8, 0, 0, 0);
-                    espTPLvlSet(lbl_1_bss_4[var_r31].unk8, 0.5f);
+                for (i = 0; i < 4; i++) {
+                    lbl_1_bss_4[i].unk8 = espEntry(0x2E0010, 10, 0);
+                    espColorSet(lbl_1_bss_4[i].unk8, 0, 0, 0);
+                    espTPLvlSet(lbl_1_bss_4[i].unk8, 0.5f);
                     espPosSet(
-                        lbl_1_bss_4[var_r31].unk8, 144.0f * (((var_r31 & 1) * 2) + 1), 120.0f * (((s16)(((var_r31 < 0) + var_r31) >> 1) << 1) + 1));
-                    lbl_1_bss_4[var_r31].unk6 = espEntry(0x2E000F, 10, 0);
+                        lbl_1_bss_4[i].unk8, 144.0f * (((i & 1) * 2) + 1), 120.0f * (((s16)(((i < 0) + i) >> 1) << 1) + 1));
+                    lbl_1_bss_4[i].unk6 = espEntry(0x2E000F, 10, 0);
                     espPosSet(
-                        lbl_1_bss_4[var_r31].unk6, 144.0f * (((var_r31 & 1) * 2) + 1), 120.0f * (((s16)(((var_r31 < 0) + var_r31) >> 1) << 1) + 1));
-                    for (var_r30 = 0; var_r30 < 3; var_r30++) {
-                        lbl_1_bss_4[var_r31].unk0[var_r30] = espEntry(0x2E0011, 10, 0);
-                        espPosSet(lbl_1_bss_4[var_r31].unk0[var_r30], (32.0f * var_r30) + ((144.0f * (((var_r31 & 1) * 2) + 1)) - 32.0f),
-                            (120.0f * (((s16)(((var_r31 < 0) + var_r31) >> 1) << 1) + 1)));
-                        espColorSet(lbl_1_bss_4[var_r31].unk0[var_r30], sp18[var_r31].r, sp18[var_r31].g, sp18[var_r31].b);
+                        lbl_1_bss_4[i].unk6, 144.0f * (((i & 1) * 2) + 1), 120.0f * (((s16)(((i < 0) + i) >> 1) << 1) + 1));
+                    for (winner_count = 0; winner_count < 3; winner_count++) {
+                        lbl_1_bss_4[i].unk0[winner_count] = espEntry(0x2E0011, 10, 0);
+                        espPosSet(lbl_1_bss_4[i].unk0[winner_count], (32.0f * winner_count) + ((144.0f * (((i & 1) * 2) + 1)) - 32.0f),
+                            (120.0f * (((s16)(((i < 0) + i) >> 1) << 1) + 1)));
+                        espColorSet(lbl_1_bss_4[i].unk0[winner_count], sp18[i].r, sp18[i].g, sp18[i].b);
                     }
-                    espBankSet(lbl_1_bss_4[var_r31].unk0[2], 10);
+                    espBankSet(lbl_1_bss_4[i].unk0[2], 10);
                 }
                 lbl_1_bss_342 = REFRESH_RATE;
                 HuAudFXPlay(0x5B4);
             }
             else {
-                for (var_r31 = 0; var_r31 < 4; var_r31++) {
-                    for (var_r30 = 0; var_r30 < 2; var_r30++) {
-                        espBankSet(lbl_1_bss_4[var_r31].unk0[var_r30], (s32)((fn_1_679C() / 65536.0f) * 10.0f));
+                for (i = 0; i < 4; i++) {
+                    for (winner_count = 0; winner_count < 2; winner_count++) {
+                        espBankSet(lbl_1_bss_4[i].unk0[winner_count], (s32)((fn_1_679C() / 65536.0f) * 10.0f));
                     }
                 }
                 if (--lbl_1_bss_342 == 0) {
                     HuAudFXPlay(0x5B5);
-                    var_r28 = 6;
-                    for (var_r29 = 0; var_r29 < 4; var_r29++) {
-                        sp8[var_r29] = 0;
-                        for (var_r31 = 0; var_r31 < 4; var_r31++) {
-                            for (var_r30 = 0; var_r30 < 4; var_r30++) {
-                                sp8[var_r29] += lbl_1_bss_234[var_r29][var_r31][var_r30];
+                    max_score = 6;
+                    for (player_idx = 0; player_idx < 4; player_idx++) {
+                        scores[player_idx] = 0;
+                        for (i = 0; i < 4; i++) {
+                            for (winner_count = 0; winner_count < 4; winner_count++) {
+                                scores[player_idx] += lbl_1_bss_234[player_idx][i][winner_count];
                             }
                         }
-                        sp8[var_r29] = (0.99f + ((100.0f * sp8[var_r29]) / 360000.0f));
-                        if (var_r28 < sp8[var_r29]) {
-                            var_r28 = sp8[var_r29];
+                        scores[player_idx] = (0.99f + ((100.0f * scores[player_idx]) / 360000.0f));
+                        if (max_score < scores[player_idx]) {
+                            max_score = scores[player_idx];
                         }
                     }
-                    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-                        temp_r24 = sp8[var_r31];
-                        espBankSet(lbl_1_bss_4[var_r31].unk0[0], temp_r24 / 10);
-                        espBankSet(lbl_1_bss_4[var_r31].unk0[1], temp_r24 % 10);
+                    for (i = 0; i < 4; i++) {
+                        score_percent = scores[i];
+                        espBankSet(lbl_1_bss_4[i].unk0[0], score_percent / 10);
+                        espBankSet(lbl_1_bss_4[i].unk0[1], score_percent % 10);
                     }
-                    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-                        lbl_1_bss_33A[var_r31] = -1;
+                    for (i = 0; i < 4; i++) {
+                        lbl_1_bss_33A[i] = -1;
                     }
 
-                    var_r31 = 0;
-                    var_r30 = 0;
-                    for (; var_r31 < 4; var_r31++) {
-                        if (sp8[var_r31] >= var_r28) {
-                            var_r22 = GWPlayer[var_r31].coin_win;
-                            temp_r23 = var_r22 + 10;
+                    i = 0;
+                    winner_count = 0;
+                    for (; i < 4; i++) {
+                        if (scores[i] >= max_score) {
+                            cur_coin_win = GWPlayer[i].coin_win;
+                            coin_win = cur_coin_win + 10;
                             if (_CheckFlag(0x1000CU) == 0) {
-                                GWPlayer[var_r31].coin_win = temp_r23;
+                                // GWPlayer[i].coin_win = coin_win;
                             }
-                            lbl_1_bss_33A[var_r30++] = GWPlayerCfg[var_r31].character;
-                            var_r25 = lbl_1_bss_34C[var_r31]->data;
+                            lbl_1_bss_33A[winner_count++] = GWPlayerCfg[i].character;
+                            var_r25 = lbl_1_bss_34C[i]->data;
                             var_r25->unkE = 1;
                         }
                     }
+                    // Extra
+                    if (_CheckFlag(0x1000CU) == 0) {
+                        if (winner_count == 0) {
+                            for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+                                scores[i] = 0;
+                            }
+                        }
+                        setMGRank(scores);
+                    }
+                    
                     lbl_1_bss_342 = REFRESH_RATE;
                     lbl_1_bss_34A++;
                 }
