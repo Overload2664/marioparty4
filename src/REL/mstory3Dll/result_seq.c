@@ -2375,6 +2375,9 @@ void determineBonusStarWinners(s32 bonus_star_type) {
             case BONUS_STAR_EXTRAVAGANT:
                 counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].ex_state.shop_spent;
                 break;
+            case BONUS_STAR_NICE:
+                counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].coins == 69;
+                break;
         }
     }
 

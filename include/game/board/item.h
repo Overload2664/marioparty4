@@ -62,6 +62,7 @@ static const char *EX_BONUS_STAR_NAMES[] = {
 	"Item" MESS_SMALL_SPACE "Star",
 	"Shopping" MESS_SMALL_SPACE "Star",
 	"Extravagant" MESS_SMALL_SPACE "Star",
+	"Nice" MESS_SMALL_SPACE "Star",
 };
 
 enum {
@@ -81,6 +82,7 @@ enum {
     BONUS_STAR_ITEM,
     BONUS_STAR_SHOPPING,
     BONUS_STAR_EXTRAVAGANT,
+	BONUS_STAR_NICE,
 };
 
 #endif
