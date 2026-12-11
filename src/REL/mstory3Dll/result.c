@@ -112,6 +112,7 @@ enum {
     STAT_ITEMS_USED,
     STAT_ITEMS_BOUGHT,
     STAT_SHOP_SPENT,
+    STAT_KEYS_USED,
     STAT_END
 };
 
@@ -131,6 +132,8 @@ u32 getExtraStat(u32 stat_num, u32 player_idx) {
             return GWPlayer[player_idx].ex_state.items_bought;
         case STAT_SHOP_SPENT:
             return GWPlayer[player_idx].ex_state.shop_spent;
+        case STAT_KEYS_USED:
+            return GWPlayer[player_idx].ex_state.keys_used;
         default:
             return 0;
     }

@@ -1579,6 +1579,8 @@ static s32 ExecJunction(s32 player_idx, s16 *next_space)
                         player_size = 1;
                         GWPlayer[player_idx].ex_state.items_used++;
                         GWPlayer[player_idx].ex_state.items_used = MIN(GWPlayer[player_idx].ex_state.items_used, 999);
+                        GWPlayer[player_idx].ex_state.keys_used++;
+                        GWPlayer[player_idx].ex_state.keys_used = MIN(GWPlayer[player_idx].ex_state.keys_used, 999);
 
                         BoardWinCreate(4, 3604605, 19);
                         BoardWinAttrSet(0x10);

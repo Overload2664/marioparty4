@@ -729,6 +729,8 @@ s32 BoardSpaceWalkExec(s32 player, s32 space)
             if (key_option == 0) {
                 GWPlayer[player].ex_state.items_used++;
                 GWPlayer[player].ex_state.items_used = MIN(GWPlayer[player].ex_state.items_used, 999);
+                GWPlayer[player].ex_state.keys_used++;
+                GWPlayer[player].ex_state.keys_used = MIN(GWPlayer[player].ex_state.keys_used, 999);
 
                 BoardWinCreate(4, 3604607, 19);
                 BoardWinAttrSet(0x10);
