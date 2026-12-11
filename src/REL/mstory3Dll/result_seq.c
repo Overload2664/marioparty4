@@ -2316,6 +2316,9 @@ void determineBonusStarWinners(s32 bonus_star_type) {
     s32 max_count;
     s32 i;
 
+    // Extra
+    u32 randomPlayer = BoardRandMod(4);
+
     winner_player_idx = 0;
     max_count = -1;
     for (i = 0; i < 4; i++) {
@@ -2377,6 +2380,9 @@ void determineBonusStarWinners(s32 bonus_star_type) {
                 break;
             case BONUS_STAR_NICE:
                 counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].coins == 69;
+                break;
+            case BONUS_STAR_RANDOM:
+                counts[i] = lbl_1_bss_1580.players[i].ranking_stats.unk00 == randomPlayer;
                 break;
         }
     }
