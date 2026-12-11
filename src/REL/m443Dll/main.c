@@ -35,10 +35,10 @@ typedef struct M443DllWork {
     char unk24[4];
     s32 unk_28;
     u32 unk_2C;
-    s32 unk_30;
-    s32 unk_34[4];
-    float unk_44[4];
-    u32 unk_54;
+    s32 winner_player_idx;
+    s32 players_rank[4];
+    float distance_traveled[4];
+    u32 not_draw;
     u32 unk_58;
     s32 unk_5C;
 } M443DllWork; /* size = 0x60 */
@@ -111,6 +111,9 @@ s32 lbl_1_bss_8;
 s32 lbl_1_bss_4;
 s32 lbl_1_bss_0;
 
+// Extra
+static s32 score[ARRAY_COUNT(GWPlayer)];
+
 void ObjectSetup(void)
 {
     Vec sp14;
@@ -178,7 +181,7 @@ void fn_1_420(OMOBJ *object)
     var_r31->unk_28 = 0;
     var_r31->unk_2C = 0;
     var_r31->unk_08 = 0;
-    var_r31->unk_54 = 2;
+    var_r31->not_draw = 2;
     var_r31->unk_58 = 0;
     var_r31->unk_5C = 0;
     object->objFunc = fn_1_6D0;
@@ -315,70 +318,70 @@ void fn_1_ECC(OMOBJ *object)
 
 void fn_1_1294(OMOBJ *object)
 {
-    s32 sp8[4];
+    s32 ranks_player_idx[4];
 
     float var_f31;
 
-    s32 var_r30;
-    s32 var_r26;
+    s32 i;
+    s32 j;
     s32 var_r25;
     s32 var_r24;
     s32 var_r23;
 
-    M443DllWork *var_r31 = object->data;
+    M443DllWork *data = object->data;
     var_r25 = 0;
     fn_1_4E4(object);
     lbl_1_bss_14.unk_14++;
-    if (--var_r31->unk_20 == 0) {
-        var_r31->unk_20 = REFRESH_RATE;
-        var_r31->unk_1C--;
-        if (var_r31->unk_1C == 0) {
-            var_r31->unk_54 = 0;
+    if (--data->unk_20 == 0) {
+        data->unk_20 = REFRESH_RATE;
+        data->unk_1C--;
+        if (data->unk_1C == 0) {
+            data->not_draw = 0;
             var_r25 = 1;
         }
     }
-    if (var_r31->unk_1C <= 5) {
+    if (data->unk_1C <= 5) {
         if (lbl_1_bss_64 < 0) {
-            lbl_1_bss_64 = MGSeqCreate(1, var_r31->unk_1C, -1, -1);
+            lbl_1_bss_64 = MGSeqCreate(1, data->unk_1C, -1, -1);
         }
-        MGSeqParamSet(lbl_1_bss_64, 1, var_r31->unk_1C);
+        MGSeqParamSet(lbl_1_bss_64, 1, data->unk_1C);
     }
-    for (var_r30 = 0; var_r30 < 4; var_r30++) {
-        if (var_r31->unk_44[var_r30] >= 40000.0f) {
-            var_r31->unk_54 = 1;
+    for (i = 0; i < 4; i++) {
+        if (data->distance_traveled[i] >= 40000.0f) {
+            data->not_draw = 1;
         }
     }
-    if (var_r31->unk_54 != 2) {
+    if (data->not_draw != 2) {
         var_r25 = 1;
     }
     if (var_r25 != 0) {
-        if (var_r31->unk_54 == 1) {
-            for (var_r30 = 0; var_r30 < 4; var_r30++) {
-                sp8[var_r30] = var_r30;
+        if (data->not_draw == 1) {
+            for (i = 0; i < 4; i++) {
+                ranks_player_idx[i] = i;
             }
             for (var_r24 = 0; var_r24 < 0xA; var_r24++) {
-                for (var_r30 = 0; var_r30 < 3; var_r30++) {
-                    for (var_r26 = var_r30 + 1; var_r26 < 4; var_r26++) {
-                        if ((var_r31->unk_44[var_r30] < var_r31->unk_44[var_r26])
-                            || ((var_r31->unk_44[var_r30] == var_r31->unk_44[var_r26]) && (frandmod(0x3E8) < 0x2BC))) {
-                            var_f31 = var_r31->unk_44[var_r30];
-                            var_r31->unk_44[var_r30] = var_r31->unk_44[var_r26];
-                            var_r31->unk_44[var_r26] = var_f31;
-                            var_r23 = sp8[var_r30];
-                            sp8[var_r30] = sp8[var_r26];
-                            sp8[var_r26] = var_r23;
+                for (i = 0; i < 3; i++) {
+                    for (j = i + 1; j < 4; j++) {
+                        if ((data->distance_traveled[i] < data->distance_traveled[j])
+                            || ((data->distance_traveled[i] == data->distance_traveled[j]) && (frandmod(0x3E8) < 0x2BC))) {
+                            var_f31 = data->distance_traveled[i];
+                            data->distance_traveled[i] = data->distance_traveled[j];
+                            data->distance_traveled[j] = var_f31;
+                            var_r23 = ranks_player_idx[i];
+                            ranks_player_idx[i] = ranks_player_idx[j];
+                            ranks_player_idx[j] = var_r23;
                         }
                     }
                 }
             }
-            for (var_r30 = 0; var_r30 < 4; var_r30++) {
-                var_r31->unk_34[sp8[var_r30]] = var_r30;
+            for (i = 0; i < 4; i++) {
+                data->players_rank[ranks_player_idx[i]] = i;
             }
-            var_r31->unk_30 = sp8[0];
+            data->winner_player_idx = ranks_player_idx[0];
         }
         lbl_1_bss_58 = MGSeqCreate(3, 1);
         MGSeqPosSet(lbl_1_bss_58, 320.0f, 240.0f);
-        if (GWPlayerCfg[var_r31->unk_30].iscom == 0) {
+        if (GWPlayerCfg[data->winner_player_idx].iscom == 0) {
             if (lbl_1_bss_14.unk_14 < lbl_1_bss_14.unk_10) {
                 GWMGRecordSet(5, lbl_1_bss_14.unk_14);
                 lbl_1_bss_50 = 1;
@@ -390,9 +393,9 @@ void fn_1_1294(OMOBJ *object)
         }
         lbl_1_bss_8 = HuAudFXPlay(0x735);
         fn_1_3FE8(3);
-        var_r31->unk_14 = 3;
-        var_r31->unk_18 = 0;
-        if (var_r31->unk_08 == 0) {
+        data->unk_14 = 3;
+        data->unk_18 = 0;
+        if (data->unk_08 == 0) {
             object->objFunc = fn_1_17D8;
         }
     }
@@ -409,8 +412,8 @@ void fn_1_17D8(OMOBJ *object)
     }
     fn_1_4E4(object);
     if (var_r27->unk_14 == 3) {
-        if (var_r27->unk_54 == 1) {
-            M443DllCameraStruct *var_r31 = fn_1_4148(var_r27->unk_30 + 1);
+        if (var_r27->not_draw == 1) {
+            M443DllCameraStruct *var_r31 = fn_1_4148(var_r27->winner_player_idx + 1);
             if (var_r31->unk_A0 == 0) {
                 var_r31->unk_78 = var_r31->unk_44;
                 var_r31->unk_7C = var_r31->unk_48;
@@ -540,7 +543,7 @@ OMOBJFUNC fn_1_2490(HUPROCESS *process, OMOBJ *object)
     }
     fn_1_3FE8(1);
     var_r31 = fn_1_4148(0);
-    if (var_r30->unk_54 == 1) {
+    if (var_r30->not_draw == 1) {
         var_r31->unk_1C.x = 70.0f;
         var_r31->unk_1C.y = 250.0f;
         var_r31->unk_1C.z = 500.0f;
@@ -559,7 +562,8 @@ OMOBJFUNC fn_1_2490(HUPROCESS *process, OMOBJ *object)
 
 void fn_1_25A4(OMOBJ *object)
 {
-    M443DllWork *var_r28 = object->data;
+    M443DllWork *data = object->data;
+    s32 i;
     s32 var_r22 = 1;
 
     fn_1_4E4(object);
@@ -575,12 +579,12 @@ void fn_1_25A4(OMOBJ *object)
         }
     }
     if ((WipeStatGet() != 0) || (var_r22 == 0)) {
-        var_r28->unk_2C = 0;
+        data->unk_2C = 0;
         return;
     }
-    var_r28->unk_28 = 1;
+    data->unk_28 = 1;
     if (lbl_1_bss_0 < 0) {
-        if (var_r28->unk_54 == 1) {
+        if (data->not_draw == 1) {
             lbl_1_bss_0 = HuAudSStreamPlay(1);
         }
         else {
@@ -588,16 +592,22 @@ void fn_1_25A4(OMOBJ *object)
         }
     }
     if (lbl_1_bss_54 < 0) {
-        if (var_r28->unk_54 == 1) {
-            lbl_1_bss_54 = MGSeqCreate(5, 3, GWPlayerCfg[var_r28->unk_30].character, -1, -1, -1);
-            GWPlayerCoinWinAdd(var_r28->unk_30, 10);
+        if (data->not_draw == 1) {
+            lbl_1_bss_54 = MGSeqCreate(5, 3, GWPlayerCfg[data->winner_player_idx].character, -1, -1, -1);
+            // GWPlayerCoinWinAdd(data->winner_player_idx, 10);
+            // Extra
+            // Extra
+            for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+                score[i] = -data->players_rank[i];
+            }
+            setMGRank(score);
         }
         else {
             lbl_1_bss_54 = MGSeqCreate(5, 2);
         }
     }
-    else if ((MGSeqStatGet(lbl_1_bss_54) == 0) && (var_r28->unk_2C >= REFRESH_RATE_F * 3.5f)) {
-        var_r28->unk_28 = 2;
+    else if ((MGSeqStatGet(lbl_1_bss_54) == 0) && (data->unk_2C >= REFRESH_RATE_F * 3.5f)) {
+        data->unk_28 = 2;
         fn_1_584(object);
     }
 }
@@ -1069,7 +1079,7 @@ void fn_1_4314(s32 arg0, float arg8)
     M443DllWork *var_r31 = lbl_1_bss_70->data;
 
     if (fn_1_42E4() == 2) {
-        var_r31->unk_44[arg0] = arg8;
+        var_r31->distance_traveled[arg0] = arg8;
     }
 }
 
@@ -1077,8 +1087,8 @@ s32 fn_1_4368(s32 arg0)
 {
     M443DllWork *var_r31 = lbl_1_bss_70->data;
 
-    if (var_r31->unk_54 == 1) {
-        return var_r31->unk_34[arg0];
+    if (var_r31->not_draw == 1) {
+        return var_r31->players_rank[arg0];
     }
     return -1;
 }
