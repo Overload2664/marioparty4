@@ -1,5 +1,7 @@
 #include "game/board/space.h"
+#include "dolphin/os.h"
 #include "game/board/battle.h"
+#include "game/board/com.h"
 #include "game/board/lottery.h"
 #include "game/board/main.h"
 #include "game/board/model.h"
@@ -7,6 +9,7 @@
 #include "game/board/shop.h"
 #include "game/board/star.h"
 #include "game/board/tutorial.h"
+#include "game/board/window.h"
 #include "game/data.h"
 #include "game/flag.h"
 #include "game/gamework_data.h"
@@ -701,10 +704,46 @@ s32 BoardSpaceWalkExec(s32 player, s32 space)
         }
     }
     if (space_ptr->flag & 0x600000) {
+        // Extra
         s32 mg_param = GWSystem.mg_param;
+        s32 key_option;
+        s32 key_slot_idx = BoardPlayerItemFind(player, BOARD_ITEM_SKELETON_KEY);
         if (BoardPlayerSizeGet(player) == 1) {
             BoardPlayerIdleSet(player);
             BoardMGCreate(mg_param);
+            return 1;
+        }
+        if (key_slot_idx != -1) {
+            BoardPlayerIdleSet(player);
+            BoardWinCreateChoice(4, 3604606, 19, 0);
+            BoardWinAttrSet(0x10);
+
+            if (GWPlayer[player].com) {
+                BoardComKeySetUp();
+            }
+
+            BoardWinWait();
+            BoardWinKill();
+
+            key_option = BoardWinChoiceGet();
+            if (key_option == 0) {
+                GWPlayer[player].ex_state.items_used++;
+                GWPlayer[player].ex_state.items_used = MIN(GWPlayer[player].ex_state.items_used, 999);
+
+                BoardWinCreate(4, 3604607, 19);
+                BoardWinAttrSet(0x10);
+
+                if (!GWPlayer[player].com) {
+                    BoardWinKeyWait();
+                }
+                BoardWinWait();
+                BoardWinKill();
+
+                BoardPlayerItemRemove(player, key_slot_idx);
+                BoardPlayerIdleSet(player);
+                BoardMGCreate(mg_param);
+            }
+            return 1;
         }
         return 1;
     }
