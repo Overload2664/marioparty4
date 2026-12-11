@@ -1,4 +1,5 @@
 #include "REL/mstory3Dll.h"
+#include "game/board/item.h"
 #include "game/board/main.h"
 #include "game/chrman.h"
 #include "game/data.h"
@@ -2383,6 +2384,9 @@ void determineBonusStarWinners(s32 bonus_star_type) {
                 break;
             case BONUS_STAR_RANDOM:
                 counts[i] = lbl_1_bss_1580.players[i].ranking_stats.unk00 == randomPlayer;
+                break;
+            case BONUS_STAR_KEY_LOVER:
+                counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].ex_state.all_keys == TRUE;
                 break;
         }
     }

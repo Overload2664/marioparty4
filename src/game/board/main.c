@@ -33,6 +33,7 @@
 #include "game/board/roll.h"
 #include "game/board/window.h"
 #include "game/chrman.h"
+#include "types.h"
 
 extern void BoardLast5Exec(void);
 
@@ -359,6 +360,7 @@ void BoardSaveInit(s32 board)
         GWPlayer[i].ex_state.items_bought = 0;
         GWPlayer[i].ex_state.shop_spent = 0;
         GWPlayer[i].ex_state.items_used = 0;
+        GWPlayer[i].ex_state.all_keys = FALSE;
     }
 }
 
@@ -414,6 +416,7 @@ static void DestroyMainFunc(void)
 static void MainFunc(void)
 {
     s32 i;
+    s32 j;
     s32 fade_enable, turn_cont, fade_type;
     fade_enable = 0;
     turn_cont = 0;
@@ -446,6 +449,17 @@ static void MainFunc(void)
     if (!(GWBoardGet() == BOARD_ID_EXTRA1) && !(GWBoardGet() == BOARD_ID_EXTRA2) && ExGameCfg.board_config.stars_remaining <= 0) {
         BoardSpaceHideStar();
         BoardStarHideHost();
+    }
+    // Apply key lover
+    for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+        for (j = 0; j < ARRAY_COUNT(GWPlayer[i].items); j++) {
+            if (GWPlayer[i].items[j] != BOARD_ITEM_SKELETON_KEY) {
+                break;
+            }
+        }
+        if (j == ARRAY_COUNT(GWPlayer[i].items)) {
+            GWPlayer[i].ex_state.all_keys = TRUE;
+        }
     }
 
     if(!_CheckFlag(FLAG_ID_MAKE(1, 1))) {

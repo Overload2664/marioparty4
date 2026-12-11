@@ -122,6 +122,7 @@ typedef struct player_state {
         u32 items_bought;
         u32 shop_spent;
         s32 items_used;
+        u8 all_keys;
     } ex_state;
 } PlayerState; //size of 0x30
 
