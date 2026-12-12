@@ -191,7 +191,10 @@ static void ExecMGSetup(void) {
     while (setupObjGet() != 7) {
         HuPrcVSleep();
     }
-    if (BoardRandMod(0x64U) < 5U) {
+    // Extra
+    // Lucky minigame deciding
+    // if (BoardRandMod(0x64U) < 5U) {
+    if (ExGameCfg.mg_config.lucky_mgs_left > 0 && BoardRandMod(100) < ExGameCfg.mg_config.lucky_mg_odd) {
         HuPrcSleep(0x1E);
         luckyF = 1;
         temp_r29 = (bitcopy*) mgSetupObj->work;
@@ -229,9 +232,11 @@ static void ExecMGSetup(void) {
                 break;
             case 2:
                 var_r30 = luckyMessTbl[GWBoardGet()] + 2;
+                ExGameCfg.mg_config.lucky_mgs_left--;
                 break;
             case 3:
                 var_r30 = luckyMessTbl[GWBoardGet()] + 3;
+                ExGameCfg.mg_config.lucky_mgs_left--;
                 break;
         }
         BoardWinCreate(2, var_r30, BoardWinPortraitGetStar());
@@ -934,7 +939,7 @@ static void HideLuckyValue(void) {
 static void UpdateLuckyValue(bitcopy* arg0, OMOBJ* arg1) {
     s32 var_r23;
     f32 temp_f29;
-    s32 temp_r3;
+    s32 random_num;
     bitcopy* temp_r26;
     unkSubstructR31* temp_r27;
     f32 temp_f28;
@@ -955,12 +960,12 @@ static void UpdateLuckyValue(bitcopy* arg0, OMOBJ* arg1) {
             arg0->unk_04 = 0;
             arg0->unk_02 = 1;
             arg0->unk_03 = 0;
-            temp_r3 = BoardRandMod(0x64U);
-            if (temp_r3 < 0x55) {
+            random_num = BoardRandMod(100);
+            if (random_num < 85) {
 				GWLuckyValueSet(2);
                 return;
             }
-            if (temp_r3 >= 0x5F) return;
+            if (random_num >= 95) return;
 			GWLuckyValueSet(3);
             return;
         case 1:

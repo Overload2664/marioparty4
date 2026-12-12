@@ -1715,6 +1715,8 @@ static ExtSetEntry ext_star_entries[] = {
 static ExtSetEntry ext_minigame_entries[] = {
     { "DISABLE 1v3", EXTSET_KIND_ONOFF, 0, 0, 1 },
     { "NORMALIZE COIN GAMES", EXTSET_KIND_ONOFF, 0, 0, 1 },
+    { "MAX LUCKY MINIGAMES", EXTSET_KIND_NUM, 0, 999, 2 },
+    { "LUCKY MINIGAME ODD", EXTSET_KIND_NUM, 0, 100, 5 },
     { "F4A CHANGES TURN", EXTSET_KIND_ONOFF, 0, 0, 1 },
     { "2v2 CHANGES TURN", EXTSET_KIND_ONOFF, 0, 0, 1 },
     { "1v3 CHANGES TURN", EXTSET_KIND_ONOFF, 0, 0, 1 },
@@ -2612,6 +2614,14 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
 
         ExGameCfg.mg_config.norm_coin_mg = getEntryValue("NORMALIZE COIN GAMES");
         sprintf(buffer, "Extra Game Config: norm_coin_mg set to %d\n", ExGameCfg.mg_config.norm_coin_mg);
+        OSReport(buffer);
+
+        ExGameCfg.mg_config.lucky_mgs_left = getEntryValue("MAX LUCKY MINIGAMES");
+        sprintf(buffer, "Extra Game Config: lucky_mgs_left set to %d\n", ExGameCfg.mg_config.lucky_mgs_left);
+        OSReport(buffer);
+
+        ExGameCfg.mg_config.lucky_mg_odd = getEntryValue("LUCKY MINIGAME ODD");
+        sprintf(buffer, "Extra Game Config: lucky_mg_odd set to %d\n", ExGameCfg.mg_config.lucky_mg_odd);
         OSReport(buffer);
 
         ExGameCfg.mg_config.f4a_turn = getEntryValue("F4A CHANGES TURN");

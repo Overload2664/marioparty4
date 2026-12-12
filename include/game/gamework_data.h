@@ -189,6 +189,8 @@ typedef struct extra_game_config {
     struct MGConfig {
         u8 disable_1v3;
         u8 norm_coin_mg;
+        u32 lucky_mgs_left;
+        u32 lucky_mg_odd;
         u8 f4a_rew[4];
         u8 v3_rew[2];
         u8 v2_rew[2];
