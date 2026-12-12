@@ -1390,7 +1390,8 @@ void fn_1_6068(OMOBJ *object);
 
 void fn_1_5CB0(OMOBJ *object)
 {
-    u16 sp8[6] = { 4, 7, 5, 8, 6, 9 };
+    u16 paths[6] = { 4, 7, 5, 8, 6, 9 };
+    // u16 sp8[6] = { 4, 5, 6, 4, 5, 6 };
     char *sp14[10][2] = { "road0", NULL, "road1", "bridge1", "road2", "bridge2", "road3", NULL, "road4", NULL, "road5", NULL, "road6", NULL, "road7",
         NULL, "road8", NULL, "road9", NULL };
     Work5CB0 *work;
@@ -1400,6 +1401,16 @@ void fn_1_5CB0(OMOBJ *object)
     s32 temp_r26;
     s32 temp_r25;
     s32 temp_r24;
+
+    // Extra
+    // Make paths all long instead of short (4-6 are long and 7-9 are short paths)
+    // TODO(me): Make this a toggleable option instead
+    if (TRUE) {
+        paths[0] = paths[3] = 4;
+        paths[1] = paths[4] = 5;
+        paths[2] = paths[5] = 6;
+    }
+
     omSetStatBit(object, 0x100);
     work = HuMemDirectMallocNum(HEAP_HEAP, sizeof(Work5CB0) * 14, HU_MEMNUM_OVL);
     object->data = work;
@@ -1407,26 +1418,26 @@ void fn_1_5CB0(OMOBJ *object)
     for (i = 0; i < 100; i++) {
         temp_r27 = ((frand8() * 3) >> 8) * 2;
         temp_r25 = ((frand8() * 3) >> 8) * 2;
-        temp = sp8[temp_r27];
-        sp8[temp_r27] = sp8[temp_r25];
-        sp8[temp_r25] = temp;
+        temp = paths[temp_r27];
+        paths[temp_r27] = paths[temp_r25];
+        paths[temp_r25] = temp;
         temp_r27 = (((frand8() * 3) >> 8) * 2) + 1;
         temp_r25 = (((frand8() * 3) >> 8) * 2) + 1;
-        temp = sp8[temp_r27];
-        sp8[temp_r27] = sp8[temp_r25];
-        sp8[temp_r25] = temp;
+        temp = paths[temp_r27];
+        paths[temp_r27] = paths[temp_r25];
+        paths[temp_r25] = temp;
     }
     for (i = 0; i < 100; i++) {
         temp_r27 = ((frand8() * 3) >> 8) * 2;
-        temp = sp8[temp_r27 + 1];
-        sp8[temp_r27 + 1] = sp8[temp_r27];
-        sp8[temp_r27] = temp;
+        temp = paths[temp_r27 + 1];
+        paths[temp_r27 + 1] = paths[temp_r27];
+        paths[temp_r27] = temp;
     }
     temp_r24 = 0;
     for (i = 0; i < 14; i++, work++) {
         temp_r26 = lbl_1_data_7838[i];
         if (temp_r26 < 0) {
-            temp_r26 = sp8[temp_r24++];
+            temp_r26 = paths[temp_r24++];
         }
         object->mdlId[i] = Hu3DModelLink(lbl_1_bss_10[temp_r26]);
         Hu3DModelPosSet(object->mdlId[i], lbl_1_data_77C8[i][0], 0, lbl_1_data_77C8[i][1]);
