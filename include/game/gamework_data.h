@@ -186,6 +186,10 @@ typedef struct extra_game_config {
         s32 cur_star_idx;
     } board_config;
 
+    struct BoardSpecificConfig {
+        s32 cup_change_price;
+    } board_specific_config;
+
     struct MGConfig {
         u8 disable_1v3;
         u8 norm_coin_mg;

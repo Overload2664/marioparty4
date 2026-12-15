@@ -1,6 +1,7 @@
 #include "game/board/main.h"
 #include "REL/board_executor.h"
 #include "REL/w01Dll.h"
+#include "dolphin/os.h"
 #include "game/audio.h"
 #include "game/board/audio.h"
 #include "game/board/boo_house.h"
@@ -1569,6 +1570,51 @@ static void CupEvent(s32 side, s32 spaceStart)
     cupSide = side;
     cupSpaceStart = spaceStart;
     BoardRollDispSet(0);
+
+    // Extra
+    // Add option to change cup's direction
+    {
+        s32 i;
+        s16 choice;
+        char cur_cost_str[32];
+        s32 change_dir_price = ExGameCfg.board_specific_config.cup_change_price;
+        sprintf(cur_cost_str, "%d", change_dir_price);
+
+        BoardPlayerIdleSet(GWSystem.player_curr);
+
+        BoardWinCreateChoice(4, 3604640, 0, 0);
+        BoardWinAttrSet(0x10);
+
+        BoardWinInsertMesSet(MAKE_MESSID_PTR(cur_cost_str), 2);
+        if (GWPlayer[GWSystem.player_curr].com) {
+            BoardComKeySetDown(); // For now don't change the dir for computers
+        }
+
+        BoardWinWait();
+        BoardWinKill();
+
+        choice = BoardWinChoiceGet();
+
+        if (choice == 0) {
+            if (BoardPlayerCoinsGet(GWSystem.player_curr) < change_dir_price) {
+                BoardWinCreate(0, 3604641, -1); // Fix: extra space
+                BoardWinAttrSet(0x10);
+
+                BoardWinInsertMesSet(MAKE_MESSID_PTR(cur_cost_str), 2);
+
+                BoardWinWait();
+                BoardWinKill();
+            } else {
+                for (i = 0; i < change_dir_price; i++) {
+                    BoardPlayerCoinsAdd(GWSystem.player_curr, -1);
+                    HuAudFXPlay(0xE);
+                    HuPrcSleep(3);
+                }
+                CupExec();
+            }
+        }
+    }
+
     cupProc = HuPrcChildCreate(CupMain, 0x2003, 0x2000, 0, boardMainProc);
     HuPrcDestructorSet2(cupProc, CupDestroy);
     while (cupProc) {

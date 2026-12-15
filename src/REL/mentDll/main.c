@@ -1737,13 +1737,23 @@ static ExtSetEntry ext_minigame_entries[] = {
     { "COIN GAME 4th GETS", EXTSET_KIND_NUM, 0, 99, 0 },
 };
 
+// Board specific settings
+static ExtSetEntry ext_specific_board_entries[] = {
+    { "NULL", EXTSET_KIND_NUM, 0, 0, 0 },
+};
+
+static ExtSetEntry ext_specific_board0_entries[] = {
+    { "CUP DIR CHANGE PRICE", EXTSET_KIND_NUM, 0, 1000, 10 },
+};
+
 static ExtSetEntry ext_bonus_stars[ARRAY_COUNT(EX_BONUS_STAR_NAMES)];
 static ExtSetEntry ext_shop_price[BOARD_ITEMS_END];
 static ExtSetEntry ext_shop_probs[BOARD_ITEMS_END];
 static ExtSetEntry ext_space_probs[BOARD_ITEMS_END];
 
 static ExtSetTopic ext_topics[] = {
-    { "BOARD SETTINGS", ext_board_entries, EXTSET_COUNT(ext_board_entries) },
+    { "GENERAL BOARD SETTINGS", ext_board_entries, EXTSET_COUNT(ext_board_entries) },
+    { "SPECIFIC BOARD SETTINGS", ext_specific_board_entries, EXTSET_COUNT(ext_specific_board_entries) },
     { "STAR SETTINGS", ext_star_entries, EXTSET_COUNT(ext_star_entries) },
     { "MINIGAME SETTINGS", ext_minigame_entries, EXTSET_COUNT(ext_minigame_entries) },
     { "BONUS STARS PROBS", ext_bonus_stars, EXTSET_COUNT(ext_bonus_stars) },
@@ -1841,6 +1851,21 @@ void preprocessBonusStars(void) {
     }
 }
 
+// Preprocess Specific Board settings
+void preprocessSpecificBoard(void) {
+    ExtSetTopic mapTopic;
+    s32 map = gameConfigs[2];
+    // TODO(me): Add more maps
+    switch (map) {
+        case 0:
+            ext_topics[1].entries = ext_specific_board0_entries;
+            ext_topics[1].count = EXTSET_COUNT(ext_specific_board0_entries);
+            break;
+        default:
+            break;
+    }
+}
+
 void preprocessShopItemProbs(void) {
     s32 i;
     for(i = 0; i < BOARD_ITEMS_END; i++) {
@@ -1934,6 +1959,7 @@ static void extSetCreateWindows(void)
     s16 win;
     
     // Preprocess
+    preprocessSpecificBoard();
     preprocessBonusStars();
     preprocessShopItemProbs();
     preprocessSpaceItemProbs();
@@ -2578,6 +2604,16 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
         ExGameCfg.board_config.battle_to_blue = getEntryValue("AFTER BATTLE TO BLUE");
         sprintf(buffer, "Extra Game Config: After battle to blue set to %d\n", ExGameCfg.board_config.battle_to_blue);
         OSReport(buffer);
+    }
+{
+        // Extra
+        // Board Specific Settings
+        s32 map = gameConfigs[2];
+        if (map == 0) {
+            ExGameCfg.board_specific_config.cup_change_price = getEntryValue("CUP DIR CHANGE PRICE");
+            sprintf(buffer, "Extra Game Config: Cup Change Price set to %d\n", ExGameCfg.board_specific_config.cup_change_price);
+            OSReport(buffer);
+        }
     }
     {
         // Extra Star
