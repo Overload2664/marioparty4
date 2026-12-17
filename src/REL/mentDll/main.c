@@ -1737,6 +1737,10 @@ static ExtSetEntry ext_minigame_entries[] = {
     { "COIN GAME 4th GETS", EXTSET_KIND_NUM, 0, 99, 0 },
 };
 
+static ExtSetEntry ext_debug_entries[] = {
+    { "ROLL WHATEVER", EXTSET_KIND_ONOFF, 0, 0, 0 },
+};
+
 // Board specific settings
 static ExtSetEntry ext_specific_board_entries[] = {
     { "NULL", EXTSET_KIND_NUM, 0, 0, 0 },
@@ -1759,7 +1763,8 @@ static ExtSetTopic ext_topics[] = {
     { "BONUS STARS PROBS", ext_bonus_stars, EXTSET_COUNT(ext_bonus_stars) },
     { "SHOP ITEMS PROBS", ext_shop_probs, EXTSET_COUNT(ext_shop_probs) },
     { "SPACE ITEMS PROBS", ext_space_probs, EXTSET_COUNT(ext_space_probs) },
-    { "SHOP ITEMS PRICE", ext_shop_price, EXTSET_COUNT(ext_shop_price) }
+    { "SHOP ITEMS PRICE", ext_shop_price, EXTSET_COUNT(ext_shop_price) },
+    { "DEBUG OPTIONS", ext_debug_entries, EXTSET_COUNT(ext_debug_entries) }
 };
 
 #define EXTSET_TOPIC_COUNT EXTSET_COUNT(ext_topics)
@@ -2747,6 +2752,14 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
             ExGameCfg.item_config.shop_price[i] = getEntryValueTopic("SHOP ITEMS PRICE", ITEM_BANK_NAMES[i]);
         }
         sprintf(buffer, "Item space probabilities set\n");
+        OSReport(buffer);
+    }
+    {
+        // Extra
+        // Debug options
+        ExGameCfg.debug_options.roll_whatever = getEntryValue("ROLL WHATEVER");
+        sprintf(buffer, "Extra Game Config: roll whatever set to %d\n",
+            ExGameCfg.debug_options.roll_whatever);
         OSReport(buffer);
     }
     BoardSaveInit(gameConfigs[2]);

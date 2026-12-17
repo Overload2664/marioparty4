@@ -1922,33 +1922,33 @@ typedef struct bitcopy2 {
     };
 } bitcopy2;
 
-void BoardPlayerDiceJumpStart(s32 arg0)
+void BoardPlayerDiceJumpStart(s32 player_idx)
 {
     Vec sp8;
     PlayerState *temp_r25;
     bitcopy2 *temp_r31;
     s32 var_r28;
 
-    if (GWPlayer[arg0].bowser_suit != 0) {
+    if (GWPlayer[player_idx].bowser_suit != 0) {
         BoardBowserSuitMotionSetJump();
     }
-    temp_r25 = BoardPlayerGet(arg0);
+    temp_r25 = BoardPlayerGet(player_idx);
     if (playerMot[temp_r25->player_idx] != 11) {
-        var_r28 = BoardModelMotionStart(BoardPlayerModelGet(arg0), 11, 0);
+        var_r28 = BoardModelMotionStart(BoardPlayerModelGet(player_idx), 11, 0);
         if (var_r28 == 0) {
             playerMot[temp_r25->player_idx] = 0xB;
         }
     }
-    diceJumpObj[arg0] = omAddObjEx(boardObjMan, 0x100, 0, 0, -1, DiceJumpFunc);
-    BoardModelPosGet(BoardPlayerModelGet(arg0), &sp8);
-    temp_r31 = omObjGetWork(diceJumpObj[arg0], bitcopy2);
+    diceJumpObj[player_idx] = omAddObjEx(boardObjMan, 0x100, 0, 0, -1, DiceJumpFunc);
+    BoardModelPosGet(BoardPlayerModelGet(player_idx), &sp8);
+    temp_r31 = omObjGetWork(diceJumpObj[player_idx], bitcopy2);
     temp_r31->field00_bit0 = 0;
-    temp_r31->field00_bit1 = arg0;
+    temp_r31->field00_bit1 = player_idx;
     temp_r31->unk_04 = 0;
     temp_r31->field00_bit3 = 0;
     temp_r31->unk_08 = 0.0f;
     temp_r31->unk_0C = sp8.y;
-    GWPlayer[arg0].jump = 1;
+    GWPlayer[player_idx].jump = 1;
 }
 
 s32 BoardPlayerDiceJumpCheck(s32 arg0)

@@ -1,4 +1,5 @@
 #include "game/board/roll.h"
+#include "dolphin/pad.h"
 #include "game/audio.h"
 #include "game/board/audio.h"
 #include "game/board/com.h"
@@ -19,6 +20,7 @@
 #include "game/window.h"
 
 #include "ext_math.h"
+#include <stdio.h>
 
 typedef struct {
     struct {
@@ -51,7 +53,7 @@ static void RollMain(void);
 static void DiceCreate(s32 arg0);
 static void DoInput(s32 arg0);
 static void DiceWaitFull(s32 arg0);
-static void DiceSetHit(s32 arg0);
+static void DiceSetHit(s32 dice_idx, s32 custom_value);
 static void RollDestroy(void);
 static void DiceMain(OMOBJ *arg0);
 static void DicePause(s32 arg0);
@@ -98,6 +100,9 @@ static HU3DPARMANPARAM diceEffParam = { 0x0096, { 0x00, 0x00 }, // padding?
 static s32 diceDigitMdlTbl[10] = { DATA_MAKE_NUM(DATADIR_BOARD, 0x0C), DATA_MAKE_NUM(DATADIR_BOARD, 0x0D), DATA_MAKE_NUM(DATADIR_BOARD, 0x0E),
     DATA_MAKE_NUM(DATADIR_BOARD, 0x0F), DATA_MAKE_NUM(DATADIR_BOARD, 0x10), DATA_MAKE_NUM(DATADIR_BOARD, 0x11), DATA_MAKE_NUM(DATADIR_BOARD, 0x12),
     DATA_MAKE_NUM(DATADIR_BOARD, 0x13), DATA_MAKE_NUM(DATADIR_BOARD, 0x14), DATA_MAKE_NUM(DATADIR_BOARD, 0x15) };
+
+// Extra
+static s32 chooseRoll(void);
 
 s32 BoardRollExec(s32 player_idx)
 {
@@ -265,8 +270,8 @@ static void RollMain(void)
     s32 var_r28;
     
     s32 dice_sum;
-    
     s32 i;
+    s32 custom_dice_value = -1; // Extra
 
     diceValue[0] = diceValue[1] = diceValue[2] = 0;
     if (BoardPlayerSizeGet(rollPlayer) == 2 || GWPlayer[rollPlayer].bowser_suit != 0) {
@@ -286,11 +291,16 @@ static void RollMain(void)
         if (destMode == -2 || destMode == -1 || destMode == -3 || destMode == -4) {
             HuPrcEnd();
         }
+        // Extra
+        if (!GWPlayer[rollPlayer].com && ExGameCfg.debug_options.roll_whatever) {
+            custom_dice_value = chooseRoll();
+        }
+        
         BoardPlayerDiceJumpStart(rollPlayer);
         while (!BoardPlayerDiceJumpCheck(rollPlayer)) {
             HuPrcVSleep();
         }
-        DiceSetHit(i);
+        DiceSetHit(i, custom_dice_value);
         while (GWPlayer[rollPlayer].jump != 0) {
             HuPrcVSleep();
         }
@@ -454,7 +464,7 @@ static void DiceWaitFull(s32 arg0)
     }
 }
 
-static void DiceSetHit(s32 dice_idx)
+static void DiceSetHit(s32 dice_idx, s32 custom_value)
 {
     DiceWork *temp_r30 = omObjGetWork(diceObj[dice_idx], DiceWork);
 
@@ -463,6 +473,11 @@ static void DiceSetHit(s32 dice_idx)
     BoardModelMotionSpeedSet(diceMdl[dice_idx], 0.0f);
     // diceValue[dice_idx] = (s32)BoardModelMotionTimeGet(diceMdl[dice_idx]) + 1;
     diceValue[dice_idx] = (s32)BoardRandMod(maxExRoll - minExRoll + 1) + minExRoll;
+    // Extra
+    if (custom_value >= 0) {
+        diceValue[dice_idx] = custom_value;
+    }
+
     if (tutorialRollF != 0 && tutorialRoll[dice_idx] != -1) {
         BoardModelMotionTimeSet(diceMdl[dice_idx], tutorialRoll[dice_idx] - 1);
         diceValue[dice_idx] = tutorialRoll[dice_idx];
@@ -1012,4 +1027,52 @@ void BoardRollTutorialSet(s16 *arg0)
         tutorialRoll[i] = arg0[i];
     }
     tutorialRollF = 1;
+}
+
+// Extra
+static GXColor extSetColDim = { 24, 32, 68, 255 };
+
+static s32 chooseRoll(void) {
+    const s16 width = 40.0f;
+    const s16 height = 40.0f;
+    s16 win;
+    s32 dice_value = (minExRoll + maxExRoll) / 2;
+    char buffer[16];
+    s32 pad = GWPlayer[rollPlayer].port;
+
+    // win = HuWinExCreateStyled(288.0f, 240.0f, 24, 16, -1, 1);
+    win = HuWinExCreateStyled(288.0f - width / 2.0f, 380.0f - height / 2.0f, width, height, -1, 1);
+    HuWinMesSpeedSet(win, 0);
+    HuWinAttrSet(win, 0x800);
+    HuWinBGTPLvlSet(win, 0.8f);
+    HuWinBGColSet(win, &extSetColDim);
+    HuWinDispOn(win);
+
+    while (1) {
+        HuPrcVSleep();
+
+        sprintf(buffer, " %d", dice_value);
+        buffer[0] = 11;
+        HuWinMesSet(win, MAKE_MESSID_PTR(buffer));
+
+        if (HuPadDStkRep[pad] & PAD_BUTTON_RIGHT) {
+            if (dice_value < maxExRoll) {
+                dice_value++;
+            } else {
+                dice_value = minExRoll;
+            }
+        }
+        else if (HuPadDStkRep[pad] & PAD_BUTTON_LEFT) {
+            if (dice_value > minExRoll) {
+                dice_value--;
+            } else {
+                dice_value = maxExRoll;
+            }
+        } else if (HuPadBtnDown[pad] & PAD_BUTTON_A) {
+            HuWinExCleanup(win);
+            return dice_value;
+        }
+    }
+
+    return dice_value;
 }

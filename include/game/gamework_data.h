@@ -216,6 +216,10 @@ typedef struct extra_game_config {
         u32 space_probs[BOARD_ITEMS_END];
         s32 shop_price[BOARD_ITEMS_END];
     } item_config;
+
+    struct DebugOptions {
+        u8 roll_whatever;
+    } debug_options;
 } ExtraGameConfig;
 
 extern s16 GwLanguage;
