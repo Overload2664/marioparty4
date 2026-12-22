@@ -1,5 +1,6 @@
 #include "REL/w30Dll.h"
 
+#include "dolphin/os.h"
 #include "game/audio.h"
 #include "game/board/com.h"
 #include "game/board/view.h"
@@ -108,10 +109,11 @@ void dolphinTeleportPlayer(s32 arg0)
     OMOBJ *temp_r24;
     BoardSpace *var_r28;
     s32 i;
+    s32 player_curr = GWSystem.player_curr;
+    s32 space_curr = GWPlayer[player_curr].space_curr;
     BOOL in_special_spaces = FALSE;
     s32 special_space_index = 0;
     s32 space_dest_idx;
-    s32 space_curr = GWPlayer[player_curr].space_curr;
     s32 win;
     s32 choice;
     
@@ -172,11 +174,11 @@ void dolphinTeleportPlayer(s32 arg0)
     target_space = SPACES[(special_space_index + 1) % ARRAY_COUNT(SPACES)];
 
     for (i = 0; i < 256; i += 256 / TELEPORT_TIME) {
-        BoardModelAlphaSet(boardPlayerMdl[player_curr], 255 - i);
+        BoardModelAlphaSet(BoardPlayerModelGet(player_curr), 255 - i);
         HuPrcVSleep();
     }
 
-    BoardModelAlphaSet(boardPlayerMdl[player_curr], 0);
+    BoardModelAlphaSet(BoardPlayerModelGet(player_curr), 0);
     HuPrcVSleep();
 
     BoardPlayerMoveBetween(player_curr, GWPlayer[player_curr].space_curr, target_space);
@@ -185,11 +187,11 @@ void dolphinTeleportPlayer(s32 arg0)
     GWPlayer[player_curr].space_curr = target_space;
 
     for (i = 255; i >= 0; i -= 256 / TELEPORT_TIME) {
-        BoardModelAlphaSet(boardPlayerMdl[player_curr], 255 - i);
+        BoardModelAlphaSet(BoardPlayerModelGet(player_curr), 255 - i);
         HuPrcVSleep();
     }
 
-    BoardModelAlphaSet(boardPlayerMdl[player_curr], 255);
+    BoardModelAlphaSet(BoardPlayerModelGet(player_curr), 255);
     HuPrcVSleep();
 
     for (i = 0; i < 30; i++) {
