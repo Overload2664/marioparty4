@@ -1980,6 +1980,7 @@ static ExtSetEntry ext_minigame_entries[] = {
 
 static ExtSetEntry ext_debug_entries[] = {
     { "ROLL WHATEVER", EXTSET_KIND_ONOFF, 0, 0, 0 },
+    { "ROLL UNCAPPED", EXTSET_KIND_ONOFF, 0, 0, 0 },
 };
 
 // Board specific settings
@@ -3001,6 +3002,11 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
         ExGameCfg.debug_options.roll_whatever = getEntryValue("ROLL WHATEVER");
         sprintf(buffer, "Extra Game Config: roll whatever set to %d\n",
             ExGameCfg.debug_options.roll_whatever);
+        OSReport(buffer);
+
+        ExGameCfg.debug_options.roll_whatever_uncapped = getEntryValue("ROLL UNCAPPED");
+        sprintf(buffer, "Extra Game Config: roll whatever uncapped set to %d\n",
+            ExGameCfg.debug_options.roll_whatever_uncapped);
         OSReport(buffer);
     }
     // Extra

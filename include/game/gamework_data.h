@@ -219,6 +219,7 @@ typedef struct extra_game_config {
 
     struct DebugOptions {
         u8 roll_whatever;
+        u8 roll_whatever_uncapped;
     } debug_options;
 } ExtraGameConfig;
 

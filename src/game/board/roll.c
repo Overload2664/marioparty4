@@ -292,7 +292,7 @@ static void RollMain(void)
             HuPrcEnd();
         }
         // Extra
-        if (!GWPlayer[rollPlayer].com && ExGameCfg.debug_options.roll_whatever) {
+        if (!GWPlayer[rollPlayer].com && (ExGameCfg.debug_options.roll_whatever || ExGameCfg.debug_options.roll_whatever_uncapped)) {
             custom_dice_value = chooseRoll();
         }
         
@@ -1033,12 +1033,18 @@ void BoardRollTutorialSet(s16 *arg0)
 static GXColor extSetColDim = { 24, 32, 68, 255 };
 
 static s32 chooseRoll(void) {
-    const s16 width = 40.0f;
+    const s16 width = 100.0f;
     const s16 height = 40.0f;
     s16 win;
     s32 dice_value = (minExRoll + maxExRoll) / 2;
     char buffer[16];
     s32 pad = GWPlayer[rollPlayer].port;
+
+    if (ExGameCfg.debug_options.roll_whatever_uncapped) {
+        dice_value = 5;
+        minExRoll = 0;
+        maxExRoll = 99;
+    }
 
     // win = HuWinExCreateStyled(288.0f, 240.0f, 24, 16, -1, 1);
     win = HuWinExCreateStyled(288.0f - width / 2.0f, 380.0f - height / 2.0f, width, height, -1, 1);
@@ -1051,7 +1057,7 @@ static s32 chooseRoll(void) {
     while (1) {
         HuPrcVSleep();
 
-        sprintf(buffer, " %d", dice_value);
+        sprintf(buffer, " Roll %d", dice_value);
         buffer[0] = 11;
         HuWinMesSet(win, MAKE_MESSID_PTR(buffer));
 
