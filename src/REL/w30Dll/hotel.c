@@ -30,8 +30,8 @@ void fn_1_13D4(void) {
     BoardModelAttrSet(lbl_1_data_164, 0x40000001);
     temp_r31 = &Hu3DData[BoardModelIDGet(lbl_1_data_118)];
     Hu3DMotionExec(BoardModelIDGet(lbl_1_data_118), temp_r31->motId, 0.0f, 0);
-    Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), "hotel1", &sp8);
-    BoardModelPosSetV(lbl_1_data_164, &sp8);
+    // Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), "hotel1", &sp8);
+    // BoardModelPosSetV(lbl_1_data_164, &sp8);
 }
 
 void fn_1_14D0(void) {

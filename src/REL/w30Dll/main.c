@@ -15,6 +15,7 @@
 #include "game/board/space.h"
 #include "game/board/star.h"
 #include "game/board/window.h"
+#include "types.h"
 
 // data
 BoardMapObject lbl_1_data_0[7] = {
@@ -54,7 +55,7 @@ bitcopy *lbl_1_bss_0;
 void BoardCreate(void)
 {
     s32 sp8;
-    s32 var_r31;
+    s32 i;
     BoardMapObject *temp_r30;
 
     sp8 = GWBoardGet();
@@ -82,22 +83,22 @@ void BoardCreate(void)
     BoardModelMotionStart(lbl_1_data_11E, 1, 0x40000001);
     BoardLightHookSet(&fn_1_744, &fn_1_788);
 
-    for (var_r31 = 0; var_r31 < 7; var_r31++) {
-        temp_r30 = &lbl_1_data_0[var_r31];
+    for (i = 0; i < ARRAY_COUNT(lbl_1_data_0); i++) {
+        temp_r30 = &lbl_1_data_0[i];
         if (temp_r30->data_num != -1) {
-            if ((var_r31 == 4) || (var_r31 == 5) || (var_r31 == 6)) {
+            if ((i == 4) || (i == 5) || (i == 6)) {
                 lbl_1_bss_10 = &lbl_1_data_14C;
             }
             else {
                 lbl_1_bss_10 = NULL;
             }
-            lbl_1_bss_14[var_r31] = BoardModelCreate(temp_r30->data_num, lbl_1_bss_10, 0);
-            BoardModelPosSetV(lbl_1_bss_14[var_r31], &temp_r30->pos);
-            BoardModelRotSetV(lbl_1_bss_14[var_r31], &temp_r30->rot);
-            BoardModelScaleSetV(lbl_1_bss_14[var_r31], &temp_r30->scale);
-            BoardModelVisibilitySet(lbl_1_bss_14[var_r31], 1);
+            lbl_1_bss_14[i] = BoardModelCreate(temp_r30->data_num, lbl_1_bss_10, 0);
+            BoardModelPosSetV(lbl_1_bss_14[i], &temp_r30->pos);
+            BoardModelRotSetV(lbl_1_bss_14[i], &temp_r30->rot);
+            BoardModelScaleSetV(lbl_1_bss_14[i], &temp_r30->scale);
+            BoardModelVisibilitySet(lbl_1_bss_14[i], 0);
             if (lbl_1_bss_10 != NULL) {
-                BoardModelMotionStart(lbl_1_bss_14[var_r31], 0, 0x40000001);
+                BoardModelMotionStart(lbl_1_bss_14[i], 0, 0x40000001);
             }
         }
     }
