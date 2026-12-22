@@ -27,7 +27,7 @@ static s16 getBoardMus(u32 board) {
 }
 
 void BoardMusStartBoard(void) {
-    s16 musIdx = boardMusTbl[getBoardMus(GWBoardGet())];
+    s16 musIdx = getBoardMus(GWBoardGet());
 
     BoardMusStart(0, musIdx, 0x7F, 0);
     BoardAudFXPlay();
