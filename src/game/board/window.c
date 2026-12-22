@@ -7,7 +7,7 @@
 
 static s8 winChoice;
 static s8 autoPickF;
-static s8 winPortrait;
+static s16 winPortrait;
 static s8 winPosIdx;
 static u8 disablePlayer;
 static s8 winPause;
@@ -332,13 +332,23 @@ s16 BoardWinChoiceNowGet2(void) {
 }
 
 s32 BoardWinPortraitGet(void) {
-    s32 temp = GWSystem.board;
-    return PortraitTbl[temp];
+    s32 map = GWSystem.board;
+
+    if (map >= BOARD_ID_MAIN30) {
+        return 1000;
+    }
+
+    return PortraitTbl[map];
 }
 
 s32 BoardWinPortraitGetStar(void) {
-    s32 temp = GWSystem.board;
-    return StarPortraitTbl[temp];
+    s32 map = GWSystem.board;
+
+    if (map >= BOARD_ID_MAIN30) {
+        return 1001;
+    }
+
+    return StarPortraitTbl[map];
 }
 
 void BoardWinPlayerSet(s32 player) {

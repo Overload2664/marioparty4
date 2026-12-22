@@ -86,6 +86,24 @@ static s32 luckyMessTbl[9] = {
     MAKE_MESSID(0x14, 0x00)
 };
 
+static s32 newLuckyMessTbl[][5] = {
+{
+        MAKE_MESSID(0x14, 0x14),
+        MAKE_MESSID(0x14, 0x15),
+        MAKE_MESSID(0x14, 0x16),
+        MAKE_MESSID(0x14, 0x17),
+        MAKE_MESSID(0x14, 0x18)
+    },
+};
+
+static s32 getLuckyMess(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return luckyMessTbl[board] + idx;
+    } else {
+        return newLuckyMessTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 // sbss
 static u8 mgType;
 static s32 luckyF;
@@ -158,7 +176,7 @@ static void ExecMGSetup(void) {
     s32 var_r22;
     s32 var_r23;
     s32 var_r31;
-    u32 var_r30;
+    u32 mess;
     bitcopy* temp_r29;
     bitcopy* temp_r28;
     bitcopy* temp_r27;
@@ -214,8 +232,8 @@ static void ExecMGSetup(void) {
         while (setupObjGet() != 7) {
             HuPrcVSleep();
         }
-        var_r30 = luckyMessTbl[GWBoardGet()];
-        BoardWinCreate(2, var_r30, BoardWinPortraitGetStar());
+        mess = getLuckyMess(GWBoardGet(), 0);
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
         temp_r27 = (bitcopy*) mgSetupObj->work;
@@ -228,21 +246,21 @@ static void ExecMGSetup(void) {
         }
         switch (GWLuckyValueGet()) {
             case 1:
-                var_r30 = luckyMessTbl[GWBoardGet()] + 1;
+                mess = getLuckyMess(GWBoardGet(), 1);
                 break;
             case 2:
-                var_r30 = luckyMessTbl[GWBoardGet()] + 2;
+                mess = getLuckyMess(GWBoardGet(), 2);
                 ExGameCfg.mg_config.lucky_mgs_left--;
                 break;
             case 3:
-                var_r30 = luckyMessTbl[GWBoardGet()] + 3;
+                mess = getLuckyMess(GWBoardGet(), 3);
                 ExGameCfg.mg_config.lucky_mgs_left--;
                 break;
         }
-        BoardWinCreate(2, var_r30, BoardWinPortraitGetStar());
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinWait();
-        var_r30 = luckyMessTbl[GWBoardGet()] + 4;
-        BoardWinCreate(2, var_r30, BoardWinPortraitGetStar());
+        mess = getLuckyMess(GWBoardGet(), 4);
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
         HideLuckyValue();
@@ -266,7 +284,7 @@ static void ExecMGSetup(void) {
     }
     HuDataDirClose(DATADIR_BOARD);
     HuDataDirClose(DATADIR_BGUEST);
-    HuDataDirClose(sp60[GWBoardGet()]);
+    HuDataDirClose(getBoardDir21(GWBoardGet()));
     HuPrcSleep(2);
     if (_CheckFlag(FLAG_ID_MAKE(0, 11)) != 0) {
         var_r23 = 0x140000;

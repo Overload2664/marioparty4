@@ -91,6 +91,28 @@ static const s32 starMesTbl1[9] = {
     MAKE_MESSID(12, 0)
 };
 
+static const s32 newStarMesTbl1[][9] = {
+    {
+        MAKE_MESSID(12, 36),
+        MAKE_MESSID(12, 37),
+        MAKE_MESSID(12, 38),
+        MAKE_MESSID(12, 39),
+        MAKE_MESSID(12, 40),
+        MAKE_MESSID(12, 41),
+        MAKE_MESSID(12, 42),
+        MAKE_MESSID(12, 43),
+        MAKE_MESSID(12, 44)
+    }
+};
+
+static s32 getStarMess1(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return starMesTbl1[board] + idx;
+    } else {
+        return newStarMesTbl1[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 static const s32 starMesTbl2[9][2] = {
     { MAKE_MESSID(21, 34), MAKE_MESSID(21, 40) },
     { MAKE_MESSID(21, 35), MAKE_MESSID(21, 41) },
@@ -102,6 +124,18 @@ static const s32 starMesTbl2[9][2] = {
     { MAKE_MESSID(21, 34), MAKE_MESSID(21, 40) },
     { MAKE_MESSID(21, 34), MAKE_MESSID(21, 40) }
 };
+
+static const s32 newStarMesTbl2[][9] = {
+    { MAKE_MESSID(21, 38), MAKE_MESSID(21, 44) },
+};
+
+static s32 getStarMess2(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return starMesTbl2[board][idx];
+    } else {
+        return newStarMesTbl2[board - BOARD_ID_MAIN30][idx];
+    }
+}
 
 s32 boardStarSndTbl[] = {
     0x00000120,
@@ -122,6 +156,20 @@ static s32 hostMotTbl[9][2] = {
     { DATA_MAKE_NUM(DATADIR_W05, 9), DATA_MAKE_NUM(DATADIR_BOARD, 161) },
     { DATA_MAKE_NUM(DATADIR_W06, 21), DATA_MAKE_NUM(DATADIR_BOARD, 162) }
 };
+
+static s32 newHostMotTbl[9][2] = {
+    { DATA_MAKE_NUM(DATADIR_W30, 9), DATA_MAKE_NUM(DATADIR_BOARD, 161) },
+};
+
+// Extra
+// TODO(me): Make it general
+static s32 getHostMot(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMotTbl[board][idx];
+    } else {
+        return newHostMotTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
 
 static HU3DPARMANPARAM starEffParam = {
     0x001E,
@@ -197,7 +245,7 @@ static void ExecStar(void) {
     s16 star_host_model;
     u32 sp8;
     s32 space_curr;
-    s32 temp_r29;
+    s32 mess;
     s32 var_r26;
     s32 var_r25;
     s32 i;
@@ -220,7 +268,7 @@ static void ExecStar(void) {
     star_host_model = BoardStarHostMdlGet();
     HuAudFXPlay(0x33A);
     for (i = 0; i < 2; i++) {
-        hostMot[i] = BoardModelMotionCreate(star_host_model, hostMotTbl[board_curr][i]);
+        hostMot[i] = BoardModelMotionCreate(star_host_model, getHostMot(board_curr, i));
     }
     BoardPlayerPosGet(player_curr, &sp24);
     space_curr = GWPlayer[player_curr].space_curr;
@@ -270,13 +318,13 @@ static void ExecStar(void) {
     BoardCameraViewSet(3);
     BoardCameraMotionWait();
     if (GWStarsGet(player_curr) >= 999) {
-        temp_r29 = starMesTbl1[board_curr] + 5;
-        BoardWinCreate(0, temp_r29, BoardWinPortraitGetStar());
+        mess = getStarMess1(board_curr, 5);
+        BoardWinCreate(0, mess, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
     } else if (BoardPlayerCoinsGet(player_curr) < cur_cost && GWSystem.last5_effect != 4) {
-        temp_r29 = starMesTbl1[board_curr] + 2;
-        BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+        mess = getStarMess1(board_curr, 2);
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinInsertMesSet(MAKE_MESSID_PTR(cur_cost_str), 0); // Extra
         BoardWinWait();
         BoardWinKill();
@@ -285,8 +333,8 @@ static void ExecStar(void) {
         while (!BoardStatusStopCheck(0) || !BoardStatusStopCheck(1) || !BoardStatusStopCheck(2) || !BoardStatusStopCheck(3)) {
             HuPrcVSleep();
         }
-        temp_r29 = starMesTbl1[board_curr];
-        BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+        mess = getStarMess1(board_curr, 0);
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinInsertMesSet(BoardPlayerGetCharMess(player_curr), 0);
         BoardWinWait();
         BoardWinKill();
@@ -297,13 +345,13 @@ static void ExecStar(void) {
                 HuPrcVSleep();
             }
             if (GWSystem.last5_effect == 4) {
-                temp_r29 = starMesTbl1[board_curr] + 8;
-                BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+                mess = getStarMess1(board_curr, 8);
+                BoardWinCreate(2, mess, BoardWinPortraitGetStar());
                 BoardWinWait();
                 break;
             }
-            temp_r29 = starMesTbl1[board_curr] + 1;
-            BoardWinCreateChoice(1, temp_r29, BoardWinPortraitGetStar(), 0);
+            mess = getStarMess1(board_curr, 1);
+            BoardWinCreateChoice(1, mess, BoardWinPortraitGetStar(), 0);
             BoardWinAttrSet(0x10);
             BoardWinInsertMesSet(MAKE_MESSID_PTR(cur_cost_str), 0); // Extra
             if (GWPlayer[player_curr].com) {
@@ -317,8 +365,8 @@ static void ExecStar(void) {
             switch (BoardWinChoiceGet()) {
                 case 0:
                     if (BoardPlayerCoinsGet(player_curr) < cur_cost) {
-                        temp_r29 = starMesTbl1[board_curr] + 2;
-                        BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+                        mess = getStarMess1(board_curr, 2);
+                        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
                         BoardWinInsertMesSet(MAKE_MESSID_PTR(cur_cost_str), 0); // Extra
                         BoardWinWait();
                         BoardStatusShowSet(player_curr, 0);
@@ -330,8 +378,8 @@ static void ExecStar(void) {
                     }
                     goto block_A;
                 case 1:
-                    temp_r29 = starMesTbl1[board_curr] + 4;
-                    BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+                    mess = getStarMess1(board_curr, 4);
+                    BoardWinCreate(2, mess, BoardWinPortraitGetStar());
                     BoardWinWait();
                     BoardStatusShowSet(player_curr, 0);
                     while (!BoardStatusStopCheck(player_curr)) {
@@ -350,8 +398,8 @@ static void ExecStar(void) {
             }
         }
 block_A:
-        temp_r29 = starMesTbl1[board_curr] + 3;
-        BoardWinCreate(2, temp_r29, BoardWinPortraitGetStar());
+        mess = getStarMess1(board_curr, 3);
+        BoardWinCreate(2, mess, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
         if (GWSystem.last5_effect != 4) {
@@ -773,9 +821,9 @@ void BoardStarShowNext(s32 arg0) {
         HuPrcVSleep();
     }
     if (var_r28 == 0) {
-        var_r30 = starMesTbl1[GWBoardGet()] + 6;
+        var_r30 = getStarMess1(GWBoardGet(), 6);
     } else {
-        var_r30 = starMesTbl2[GWBoardGet()][0];
+        var_r30 = getStarMess2(GWBoardGet(), 0);
     }
     BoardWinCreate(3, var_r30, -1);
     BoardWinPause();
@@ -787,9 +835,9 @@ void BoardStarShowNext(s32 arg0) {
     BoardWinKill();
     HuPrcSleep(3);
     if (var_r28 == 0) {
-        var_r30 = starMesTbl1[GWBoardGet()] + 7;
+        var_r30 = getStarMess1(GWBoardGet(), 7);
     } else {
-        var_r30 = starMesTbl2[GWBoardGet()][1];
+        var_r30 = getStarMess2(GWBoardGet(), 1);
     }
     BoardWinCreate(3, var_r30, -1);
     BoardWinWait();

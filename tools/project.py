@@ -394,7 +394,7 @@ def load_build_config(
     if versiontuple(config_version) < versiontuple(dtk_version):
         print("Outdated config.json, regenerating...")
         f.close()
-        os.remove(build_config_path)
+        # os.remove(build_config_path)
         return None
 
     f.close()
@@ -423,7 +423,7 @@ def load_build_config(
 def generate_build(config: ProjectConfig) -> None:
     config.validate()
     objects = config.objects()
-    build_config = load_build_config(config, config.out_path() / "config.json")
+    build_config = load_build_config(config, Path("ldscript/config.json"))
     generate_build_ninja(config, objects, build_config)
     generate_objdiff_config(config, objects, build_config)
     generate_compile_commands(config, objects, build_config)
@@ -811,7 +811,7 @@ def generate_build_ninja(
         def __init__(self, config: BuildConfigModule) -> None:
             self.name = config["name"]
             self.module_id = config["module_id"]
-            self.ldscript: Optional[Path] = Path(config["ldscript"])
+            self.ldscript: Optional[Path] = Path("ldscript/main/ldscript.lcf") if self.module_id == 0 else Path("ldscript/overlay/ldscript.lcf")
             self.entry = config["entry"]
             self.inputs: List[str] = []
 
@@ -1129,7 +1129,7 @@ def generate_build_ninja(
             flags += " -q"
         n.rule(
             name="makerel",
-            command=f"{dtk} rel make {flags} -c $config $names @$rspfile",
+            command=f"{dtk} rel make {flags} -c $config $names @$rspfile -v 2",
             description="REL",
             rspfile="$rspfile",
             rspfile_content="$in_newline",
@@ -1375,7 +1375,7 @@ def generate_build_ninja(
     ###
     # Split DOL
     ###
-    build_config_path = build_path / "config.json"
+    build_config_path = Path("ldscript/config.json")
     n.comment("Split DOL into relocatable objects")
     n.rule(
         name="split",

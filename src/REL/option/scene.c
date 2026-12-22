@@ -199,7 +199,7 @@ static void KillScene(void)
     HuSprInit();
     espInit();
     HuPrcVSleep();
-    sprite = espEntry(0x860020, 0x1388, 0);
+    sprite = espEntry(DATA_MAKE_NUM(DATADIR_WIN, 0x20), 0x1388, 0);
     espPosSet(sprite, 288.0f, 240.0f);
     espAttrReset(sprite, HUSPR_ATTR_DISPOFF);
     Hu3DBGColorSet(0, 0, 0);

@@ -14,8 +14,20 @@ static s16 boardMusTbl[] = {
     0x0028, 0x0029, 0x002A
 };
 
+static s16 newBoardMusTbl[] = {
+    0x0021
+};
+
+static s16 getBoardMus(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return boardMusTbl[board];
+    } else {
+        return newBoardMusTbl[board - BOARD_ID_MAIN30];
+    }
+}
+
 void BoardMusStartBoard(void) {
-    s16 musIdx = boardMusTbl[GWBoardGet()];
+    s16 musIdx = boardMusTbl[getBoardMus(GWBoardGet())];
 
     BoardMusStart(0, musIdx, 0x7F, 0);
     BoardAudFXPlay();
@@ -138,6 +150,7 @@ void BoardAudFXPlay(void) {
 
     switch (GWBoardGet()) {
         case BOARD_ID_MAIN5:
+        case BOARD_ID_MAIN30:
             seId = 0x48D;
             break;
         case BOARD_ID_MAIN6:

@@ -15,6 +15,7 @@
 #define BOARD_ID_TUTORIAL 6 //TUTORIAL_BOARD
 #define BOARD_ID_EXTRA1 7 //MEGA_BOARD_MAYHEM
 #define BOARD_ID_EXTRA2 8 //MINI_BOARD_MAD_DASH
+#define BOARD_ID_MAIN30 30 //MINI_BOARD_MAD_DASH
 
 #define BOARD_FABS(value) ((value < 0) ? -(value) : (value))
 
@@ -168,5 +169,10 @@ void BoardTauntInit(void);
 void BoardTauntKill(void);
 s32 BoardDataDirReadAsync(s32 data_num);
 void BoardDataAsyncWait(s32 status);
+
+// Extra
+s32 getBoardDir21(u32 board);
+s32 getBoardDirMdl(u32 board);
+s32 getLogoSpr(u32 board);
 
 #endif

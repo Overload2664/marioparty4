@@ -1532,11 +1532,11 @@ void fn_1_D7D8(OMOBJ* arg0) {
     }
 }
 
-void fn_1_DB68(OMOBJ* arg0, s32 arg1, s32 arg2) {
+void fn_1_DB68(OMOBJ* arg0, s32 arg1, s32 board) {
     s32 sp8[] = { DATA_MAKE_NUM(DATADIR_MSTORY3, 6), DATA_MAKE_NUM(DATADIR_MSTORY3, 5) };
     s32 var_r30;
 
-    if (arg2 < 5) {
+    if (board < 5) {
         arg0->mdlId[1] = Hu3DModelCreateFile(DATA_MAKE_NUM(DATADIR_MSTORY3, 4));
         arg0->mtnId[0] = Hu3DMotionIDGet(arg0->mdlId[1]);
         fn_1_1E28(arg0, 1, 0, 0, 2);
@@ -1570,7 +1570,7 @@ void fn_1_DB68(OMOBJ* arg0, s32 arg1, s32 arg2) {
     fn_1_35C8(arg0->mdlId[1]);
     fn_1_35C8(arg0->mdlId[2]);
     fn_1_35C8(arg0->mdlId[3]);
-    arg0->mdlId[20] = Hu3DModelCreateFile(DATA_MAKE_NUM(DATADIR_MSTORY3, 31) + arg2);
+    arg0->mdlId[20] = Hu3DModelCreateFile(DATA_MAKE_NUM(DATADIR_MSTORY3, 31) + board);
     arg0->mtnId[20] = Hu3DMotionIDGet(arg0->mdlId[20]);
     Hu3DModelPosSet(arg0->mdlId[20], 0.0f, 0.0f, 0.0f);
     Hu3DModelAttrSet(arg0->mdlId[20], HU3D_ATTR_DISPOFF);
@@ -2727,7 +2727,7 @@ void fn_1_13D38(s32 arg0, s32 arg1, s32 arg2) {
     HuWinInsertMesSet(arg0, var_r31, arg2);
 }
 
-void fn_1_13D98(OMOBJ* arg0, s32 arg1) {
+void fn_1_13D98(OMOBJ* arg0, s32 board) {
     s32 sp20[] = {
         DATA_MAKE_NUM(DATADIR_MSTORY3, 40),
         DATA_MAKE_NUM(DATADIR_MSTORY3, 46),
@@ -2745,16 +2745,16 @@ void fn_1_13D98(OMOBJ* arg0, s32 arg1) {
         { DATA_MAKE_NUM(DATADIR_MSTORY3, 0x47), DATA_MAKE_NUM(DATADIR_MSTORY3, 0x48), DATA_MAKE_NUM(DATADIR_MSTORY3, 0x49), DATA_MAKE_NUM(DATADIR_MSTORY3, 0x4A), DATA_MAKE_NUM(DATADIR_MSTORY3, 0x4A) }
     };
 
-    arg0->mdlId[1] = Hu3DModelCreateFile(sp20[arg1]);
-    arg0->mtnId[1] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[arg1][0]);
-    arg0->mtnId[2] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[arg1][1]);
-    arg0->mtnId[3] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[arg1][2]);
-    arg0->mtnId[4] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[arg1][3]);
-    arg0->mtnId[5] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[arg1][4]);
+    arg0->mdlId[1] = Hu3DModelCreateFile(sp20[board]);
+    arg0->mtnId[1] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[board][0]);
+    arg0->mtnId[2] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[board][1]);
+    arg0->mtnId[3] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[board][2]);
+    arg0->mtnId[4] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[board][3]);
+    arg0->mtnId[5] = Hu3DJointMotionFile(arg0->mdlId[1], sp38[board][4]);
     Hu3DModelPosSet(arg0->mdlId[1], 0.0f, 0.0f, 670.0f);
     Hu3DModelRotSet(arg0->mdlId[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(arg0->mdlId[1], 1.0f, 1.0f, 1.0f);
-    if (arg1 == 3) {
+    if (board == 3) {
         Hu3DData[arg0->mdlId[1]].pos.y = 50.0f;
     }
     Hu3DModelShadowSet(arg0->mdlId[1]);
@@ -2762,8 +2762,8 @@ void fn_1_13D98(OMOBJ* arg0, s32 arg1) {
     {
         s32 sp8[] = { 9, 14, 10, 11, 12, 13 };
 
-        if (arg1 != 3) {
-            CharNpcDustSet(arg0->mdlId[1], arg0->mtnId[2], 1, sp8[arg1]);
+        if (board != 3) {
+            CharNpcDustSet(arg0->mdlId[1], arg0->mtnId[2], 1, sp8[board]);
         }
     }
 }

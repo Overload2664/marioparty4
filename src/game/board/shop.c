@@ -132,6 +132,22 @@ static s32 hostMessTbl[] = {
     MAKE_MESSID(0x0F, 0x24)
 };
 
+static s32 newLuckyMessTbl[][3] = {
+{
+        MAKE_MESSID(0x0F, 0x10),
+        MAKE_MESSID(0x0F, 0x11),
+        MAKE_MESSID(0x0F, 0x12),
+    },
+};
+
+static s32 getHostMess(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMessTbl[board] + idx;
+    } else {
+        return newLuckyMessTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 static s8 itemPriceTbl[] = {
      5,  5, 15, 15,
     10, 10, 15, 15,
@@ -152,6 +168,17 @@ static s32 shopMotTbl[9][3] = {
     { DATA_MAKE_NUM(DATADIR_BGUEST, 0x2A), DATA_MAKE_NUM(DATADIR_BGUEST, 0x2C), DATA_MAKE_NUM(DATADIR_BGUEST, 0x2D) }
 };
 
+static s32 newShopMotTbl[][3] = {
+    { DATA_MAKE_NUM(DATADIR_BGUEST, 0x1D), DATA_MAKE_NUM(DATADIR_BGUEST, 0x1F), DATA_MAKE_NUM(DATADIR_BGUEST, 0x20) },
+};
+
+static s32 getShopMot(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return shopMotTbl[board][idx];
+    } else {
+        return newShopMotTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
 
 static char itemChoiceNamesTbl[BOARD_ITEMS_END][100];
 
@@ -324,7 +351,7 @@ static void ExecShop(void) {
     s16 temp_r28;
     u32 var_r30;
     s32 var_r29;
-    s32 temp_r27;
+    s32 map;
     s32 temp_r26;
     s32 price;
     s32 var_r23;
@@ -334,7 +361,7 @@ static void ExecShop(void) {
     setItemChoiceNames();
 
     itemCurChoice = -1;
-    temp_r27 = GWBoardGet();
+    map = GWBoardGet();
     temp_r26 = BoardWinPortraitGet();
     comF = 0;
     temp_r28 = GWPlayer[shopPlayer].space_curr;
@@ -405,13 +432,13 @@ static void ExecShop(void) {
     GetShopItemsEx(ExGameCfg.board_config.shop_count,  ExGameCfg.item_config.shop_probs, activeItemTbl);
     SortShopItems();
     while (1) {
-        BoardWinCreateChoice(1, hostMessTbl[temp_r27], temp_r26, 0);
+        BoardWinCreateChoice(1, getHostMess(map, 0), temp_r26, 0);
         BoardWinAttrSet(0x10);
         DecideComBuy(shopPlayer);
         BoardWinWait();
         var_r29 = BoardWinChoiceGet();
         if (var_r29 == 1) {
-            BoardWinCreate(2, hostMessTbl[temp_r27] + 1, temp_r26);
+            BoardWinCreate(2, getHostMess(map, 1), temp_r26);
             BoardWinWait();
             BoardWinKill();
             break;
@@ -422,7 +449,7 @@ static void ExecShop(void) {
         }
         CreateShopWin();
         // BoardWinCreate(1, hostMessTbl[temp_r27] + 2, temp_r26);
-        BoardWinCreate(1, ShopMessExpand(hostMessTbl[temp_r27] + 2), temp_r26);
+        BoardWinCreate(1, ShopMessExpand(getHostMess(map, 2)), temp_r26);
         BoardWinPriSet(1000);
         for (i = 0; i < ExGameCfg.board_config.shop_count; i++) {
             // var_r30 = MAKE_MESSID(15, activeItemTbl[i]); MAKE_MESSID_PTR(buf)
@@ -456,7 +483,7 @@ static void ExecShop(void) {
                 HuPrcVSleep();
             }
             if (itemCurChoice == ExGameCfg.board_config.shop_count) {
-                BoardWinCreate(2, hostMessTbl[temp_r27] + 1, temp_r26);
+                BoardWinCreate(2, getHostMess(map, 1), temp_r26);
                 BoardWinWait();
                 BoardWinKill();
                 break;
@@ -550,7 +577,7 @@ static void PopupShop(void) {
         BoardModelHookSet(shopMdlIdx[i][0], "shop_noko", BoardShopHostGet());
     }
     for (i = 0; i < 3; i++) {
-        shopMot[i] = BoardModelMotionCreate(BoardShopHostGet(), shopMotTbl[GWBoardGet()][i]);
+        shopMot[i] = BoardModelMotionCreate(BoardShopHostGet(), getShopMot(GWBoardGet(), i));
     }
     BoardModelMotionStart(BoardShopHostGet(), shopMot[0], 0x40000001);
     BoardModelVisibilitySet(BoardShopHostGet(), 1);
@@ -1369,14 +1396,14 @@ void BoardShopTutorialExec(s32 arg0) {
     Vec sp30;
     Vec sp24;
     Vec sp18;
-    s32 sp14;
+    s32 map;
     s32 sp10;
     s16 sp8;
     float temp_f31;
     s16 temp_r27;
     s32 i;
 
-    sp14 = GWBoardGet();
+    map = GWBoardGet();
     sp10 = BoardWinPortraitGet();
     if (BoardSpaceFlagGet(0, arg0) & 0x80000) {
         shopMdlPtr = shopMdlIdx[0];

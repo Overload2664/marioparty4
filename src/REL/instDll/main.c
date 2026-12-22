@@ -120,6 +120,12 @@ void ObjectSetup(void)
     cameraZoom[0] = 2885.0f;
     instFov = 20.0f;
     instHostNo = GWSystem.board;
+    
+    // Extra
+    if (instHostNo >= 30) {
+        instHostNo = 0; // Always use Toad for instuctions in extra boards
+    }
+
     if (mgBoardHostEnableF) {
         instHostNo = 1;
     }

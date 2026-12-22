@@ -261,6 +261,7 @@ HUPROCESS *menuProc;
 // game_configs[5] = GWGameStat.veryHardUnlock;
 // game_configs[6] = GWGameStat.customPackEnable;
 s32 gameConfigs[8];
+static s32 realBoard = -1;
 MenuCamera menuCamera;
 s32 lbl_1_bss_24[16];
 s32 audio_channel_idx[4]; // Only audio_channel[0] is used
@@ -269,6 +270,9 @@ s32 lbl_1_bss_8[3];
 void MenuMain(HUPROCESS *objman)
 {
     s32 i;
+
+    // Extra
+    realBoard = -1;
 
     menuProc = objman;
     MenuWinInit();
@@ -505,7 +509,7 @@ void LoadBoard(void)
         var_r31 = HuDataDirReadAsync(DATADIR_W10);
     }
     else {
-        var_r31 = HuDataDirReadAsync(dir_tables[GWSystem.board]);
+        var_r31 = HuDataDirReadAsync(getBoardDirMdl(GWSystem.board));
     }
     if (var_r31 != -1) {
         while (HuDataGetAsyncStat(var_r31) == 0) {
@@ -581,7 +585,7 @@ void fn_1_7684(void)
     CharMotionInit(GWPlayerCfg[1].character);
     CharMotionInit(GWPlayerCfg[2].character);
     CharMotionInit(GWPlayerCfg[3].character);
-    omOvlCallEx(spC[GWSystem.board], 1, 0, 0);
+    omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
     while (1) {
         MenuPrcVSleep();
     }
@@ -1297,6 +1301,232 @@ void fn_1_99AC(void)
     pushDownChosenCharactersOverlay();
 }
 
+#define EXTBOA_ROWS 7
+#define EXTBOA_KIND_ONOFF 0
+#define EXTBOA_KIND_NUM 1
+
+#define EXTBOA_COUNT(arr) ((s32)(sizeof(arr) / sizeof(arr[0])))
+
+typedef struct ExtBoaEntry {
+    /* 0x00 */ const char *label;
+    /* 0x10 */ s32 value;
+} ExtBoaEntry;
+
+typedef struct ExtBoaTopic {
+    /* 0x00 */ char *title;
+    /* 0x04 */ ExtBoaEntry *entries;
+    /* 0x08 */ s32 count;
+} ExtBoaTopic;
+
+#define EXTBOA_TITLE_WIN 0
+#define EXTBOA_LABEL_WIN(i) (1 + (i))
+#define EXTBOA_VALUE_WIN(i) (1 + EXTBOA_ROWS + (i))
+#define EXTBOA_FOOT_WIN (1 + 2 * EXTBOA_ROWS)
+#define EXTBOA_WIN_COUNT (2 + 2 * EXTBOA_ROWS)
+
+#define EXTBOA_G_COLON "\173"  // 123 dec: the real ':' (ASCII 58 draws a coin)
+#define EXTBOA_G_HYPEHN "\075"     //  61 dec: '-' brackets the edited value
+#define EXTBOA_G_CROSS "\076"   //  62 dec: diamond, used as the row cursor bullet
+
+static ExtBoaEntry ext_playable_board_entries[] = {
+    { "E GADDS GARAGE", 30 },
+};
+
+static ExtBoaTopic ext_board_topics[] = {
+    { "EXTRA BOARDS", ext_playable_board_entries, ARRAY_COUNT(ext_playable_board_entries) }
+};
+
+#define EXTBOA_TOPIC_COUNT ARRAY_COUNT(ext_board_topics)
+
+static s16 extBoardWins[EXTBOA_WIN_COUNT];
+static char extBoardLabelBuf[EXTBOA_ROWS][64];
+static char extBoardValueBuf[EXTBOA_ROWS][32];
+static GXColor extBoardColDim = { 24, 32, 68, 255 };
+static GXColor extBoardColSel = { 72, 104, 208, 255 };
+static GXColor extBoardColEdit = { 216, 128, 32, 255 };
+
+static void extBoardPutText(s16 win, char *buf)
+{
+    // control code 11 = home + clear: raw strings must start with it or the
+    // new text appends onto the glyphs already in the window
+    buf[0] = 11;
+    HuWinMesSet(win, MAKE_MESSID_PTR(buf));
+}
+
+static void extBoardCreateWindows(void)
+{
+    s32 i;
+    s16 win;
+
+    win = HuWinExCreateStyled(8.0f, 16.0f, 560, 40, -1, 1);
+    extBoardWins[EXTBOA_TITLE_WIN] = win;
+    HuWinMesSpeedSet(win, 0);
+    HuWinAttrSet(win, 0x800); // centered
+    HuWinBGTPLvlSet(win, 0.8f);
+    HuWinBGColSet(win, &extBoardColDim);
+    HuWinDispOn(win);
+    for (i = 0; i < EXTBOA_ROWS; i++) {
+        win = HuWinExCreateStyled(28.0f, 72.0f + i * 40.0f, 344, 32, -1, 1);
+        extBoardWins[EXTBOA_LABEL_WIN(i)] = win;
+        HuWinMesSpeedSet(win, 0);
+        HuWinBGTPLvlSet(win, 0.7f);
+        HuWinBGColSet(win, &extBoardColDim);
+        HuWinDispOn(win);
+        win = HuWinExCreateStyled(388.0f, 72.0f + i * 40.0f, 168, 32, -1, 1);
+        extBoardWins[EXTBOA_VALUE_WIN(i)] = win;
+        HuWinMesSpeedSet(win, 0);
+        HuWinBGTPLvlSet(win, 0.7f);
+        HuWinBGColSet(win, &extBoardColDim);
+        HuWinDispOn(win);
+    }
+    win = HuWinExCreateStyled(8.0f, 400.0f, 560, 40, -1, 1);
+    extBoardWins[EXTBOA_FOOT_WIN] = win;
+    HuWinMesSpeedSet(win, 0);
+    HuWinAttrSet(win, 0x800); // centered
+    HuWinBGTPLvlSet(win, 0.8f);
+    HuWinBGColSet(win, &extBoardColDim);
+    HuWinDispOn(win);
+}
+
+static void extBoardDestroyWindows(void)
+{
+    s32 i;
+
+    for (i = 0; i < EXTBOA_WIN_COUNT; i++) {
+        HuWinExCleanup(extBoardWins[i]);
+    }
+}
+
+static void extBoardRedraw(s32 topic_idx, s32 sel, s32 top, s32 editing)
+{
+    ExtBoaTopic *topic;
+    ExtBoaEntry *entry;
+    GXColor color;
+    s32 i;
+    s32 row;
+    s32 selected;
+    s32 marked;
+    char buffer[128];
+
+    topic = &ext_board_topics[topic_idx];
+    sprintf(buffer, " " "%s %d OF %d", topic->title, topic_idx + 1, EXTBOA_TOPIC_COUNT);
+    extBoardPutText(extBoardWins[EXTBOA_TITLE_WIN], buffer);
+    for (i = 0; i < EXTBOA_ROWS; i++) {
+        row = top + i;
+        if (row >= topic->count) {
+            // entry window: hide the panel and clear any old text
+            sprintf(&extBoardLabelBuf[i][1], "%s", "");
+            sprintf(&extBoardValueBuf[i][1], "%s", "");
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_LABEL_WIN(i)], 0.0f);
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_VALUE_WIN(i)], 0.0f);
+            extBoardPutText(extBoardWins[EXTBOA_LABEL_WIN(i)], extBoardLabelBuf[i]);
+            extBoardPutText(extBoardWins[EXTBOA_VALUE_WIN(i)], extBoardValueBuf[i]);
+            continue;
+        }
+        entry = &topic->entries[row];
+        selected = (row == sel) ? 1 : 0;
+        marked = (selected != 0 && editing != 0) ? 1 : 0;
+        sprintf(&extBoardLabelBuf[i][1], "%s%s", (selected != 0) ? EXTBOA_G_CROSS " " : "  ", entry->label);
+        if (TRUE) {
+            sprintf(&extBoardValueBuf[i][1], "%s%s%s", (marked != 0) ? EXTBOA_G_HYPEHN : "",
+                (entry->value != 0) ? "YES" : "NO", (marked != 0) ? EXTBOA_G_HYPEHN : "");
+        }
+        else {
+            sprintf(&extBoardValueBuf[i][1], "%s%d%s", (marked != 0) ? EXTBOA_G_HYPEHN : "",
+                entry->value, (marked != 0) ? EXTBOA_G_HYPEHN : "");
+        }
+        if (selected != 0) {
+            if (editing != 0) {
+                color = extBoardColEdit;
+            }
+            else {
+                color = extBoardColSel;
+            }
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_LABEL_WIN(i)], 0.9f);
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_VALUE_WIN(i)], 0.9f);
+        }
+        else {
+            color = extBoardColDim;
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_LABEL_WIN(i)], 0.7f);
+            HuWinBGTPLvlSet(extBoardWins[EXTBOA_VALUE_WIN(i)], 0.7f);
+        }
+        HuWinBGColSet(extBoardWins[EXTBOA_LABEL_WIN(i)], &color);
+        HuWinBGColSet(extBoardWins[EXTBOA_VALUE_WIN(i)], &color);
+        extBoardPutText(extBoardWins[EXTBOA_LABEL_WIN(i)], extBoardLabelBuf[i]);
+        extBoardPutText(extBoardWins[EXTBOA_VALUE_WIN(i)], extBoardValueBuf[i]);
+    }
+
+    extBoardPutText(
+        extBoardWins[EXTBOA_FOOT_WIN],
+        " " "UP_DOWN" EXTBOA_G_COLON "MOVE A" EXTBOA_G_COLON "SELECT B" EXTBOA_G_COLON "RETURN"
+    );
+}
+
+s32 extraBoardsMenu(void)
+{
+    ExtBoaEntry *entry;
+    s32 topic_idx;
+    s32 sel;
+    s32 top;
+    s32 editing;
+    s32 orig_value;
+    s32 pad;
+    s32 changed;
+    s32 selected_map;
+
+    topic_idx = 0;
+    sel = 0;
+    top = 0;
+    editing = 0;
+    orig_value = 0;
+    pad = mtPlayerData[0].pad_idx;
+    selected_map = -1;
+    OSReport("EXTRA BOARD MENU: open\n");
+    HuAudFXPlay(menuSoundFXTbl[gameConfigs[2]][0]);
+    extBoardCreateWindows();
+    extBoardRedraw(topic_idx, sel, top, editing);
+    while (1) {
+        MenuPrcVSleep();
+        changed = 0;
+        if (editing == 0) {
+            if (HuPadDStkRep[pad] & PAD_BUTTON_UP) {
+                if (sel > 0) {
+                    sel--;
+                    if (sel < top) {
+                        top = sel;
+                    }
+                    changed = 1;
+                    HuAudFXPlay(0);
+                }
+            }
+            else if (HuPadDStkRep[pad] & PAD_BUTTON_DOWN) {
+                if (sel < ext_board_topics[topic_idx].count - 1) {
+                    sel++;
+                    if (sel >= top + EXTBOA_ROWS) {
+                        top = sel - EXTBOA_ROWS + 1;
+                    }
+                    changed = 1;
+                    HuAudFXPlay(0);
+                }
+            }
+            else if (HuPadBtnDown[pad] & PAD_BUTTON_A) {
+                HuAudFXPlay(2);
+                selected_map = ext_board_topics[0].entries[sel].value;
+                break;
+            } else if (HuPadBtnDown[pad] & PAD_BUTTON_B) {
+                HuAudFXPlay(3);
+                break;
+            }
+        }
+        if (changed != 0) {
+            extBoardRedraw(topic_idx, sel, top, editing);
+        }
+    }
+    extBoardDestroyWindows();
+    OSReport("EXTRA BOARD MENU: close\n");
+    return selected_map;
+}
+
 s32 chooseBoardMenu(void)
 {
     s32 go_outside_confirm_window;
@@ -1315,6 +1545,9 @@ s32 chooseBoardMenu(void)
         0x00000005,
     };
 
+    // Extra
+    realBoard = -1; // First make sure no extra board is selected yet
+
     current_silly_guy = 2;
     board_info_window = OpenWinBottom(0, 0, 0);
     while (1) {
@@ -1325,7 +1558,8 @@ s32 chooseBoardMenu(void)
         motionShiftIfChanged(silly_guys[silly_guys_line_idx[current_silly_guy]].obj, 1, 4, 0xF, 1);
         WinSetMessAndWait(board_info_window, 0x1A0008U, -1, -1);
         motionShiftIfChanged(silly_guys[silly_guys_line_idx[current_silly_guy]].obj, 1, 1, 0xF, 1);
-        OpenAvailControlsWin(0x1A0020U);
+        // OpenAvailControlsWin(0x1A0020U);
+        OpenAvailControlsWin(MAKE_MESSID(58, 0)); // Extra
 
         for (i = 0; i < 6; i++) {
             silly_guys[i].unk_08 = 0;
@@ -1343,15 +1577,22 @@ s32 chooseBoardMenu(void)
             }
 
             if (i == 6 && selection_hold_timer >= 0x15) {
-                if ((HuPadBtnDown[mtPlayerData->pad_idx] & 0x200)) {
+                if ((HuPadBtnDown[mtPlayerData->pad_idx] & PAD_BUTTON_B)) {
                     HuAudFXPlay(3);
                     action = 0;
                     break;
                 }
-                else if ((HuPadBtnDown[mtPlayerData->pad_idx] & 0x100)) {
+                else if ((HuPadBtnDown[mtPlayerData->pad_idx] & PAD_BUTTON_A)) {
                     HuAudFXPlay(2);
                     action = 2;
                     break;
+                } else if ((HuPadBtnDown[mtPlayerData->pad_idx] & PAD_BUTTON_Y)) {
+                    HuAudFXPlay(2);
+                    realBoard = extraBoardsMenu();
+                    if (realBoard != -1) {
+                        action = 2;
+                        break;
+                    }
                 }
                 else {
                     if ((HuPadStkX[mtPlayerData->pad_idx] >= 50) || ((HuPadBtn[mtPlayerData->pad_idx] & 2))) {
@@ -1445,7 +1686,7 @@ s32 chooseBoardMenu(void)
             for (i = 0; i < 6; i++) {
                 silly_guys[i].objCallback = NULL;
             }
-            gameConfigs[2] = silly_guys_line_idx[current_silly_guy];
+            gameConfigs[2] = silly_guys_line_idx[current_silly_guy]; // Important
         }
         else {
             continue;
@@ -2762,7 +3003,12 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
             ExGameCfg.debug_options.roll_whatever);
         OSReport(buffer);
     }
-    BoardSaveInit(gameConfigs[2]);
+    // Extra
+    if (realBoard != -1) {
+        BoardSaveInit(realBoard);
+    } else {
+        BoardSaveInit(gameConfigs[2]);
+    }
     transitionToPartyBoard();
     if (gameConfigs[2] != 5) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
@@ -2809,11 +3055,11 @@ void goToNextOverlay(s32 next_overlay) // 0: previous overlay - 1 or 3: call sel
             omOvlReturnEx(1, 1);
             break;
         case 2:
-            omOvlCallEx(overlay_dlls[6], 1, 0, 0);
+            omOvlCallEx(getBoardOvl(6), 1, 0, 0);
             break;
         case 1:
         case 3:
-            omOvlCallEx(overlay_dlls[GWSystem.board], 1, 0, 0);
+            omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
             break;
     }
     while (1) {
@@ -3528,7 +3774,7 @@ void fn_1_E71C(s32 arg0)
     CharMotionInit(GWPlayerCfg[3].character);
     HuAudSeqAllFadeOut(0x3E8);
     HuAudSStreamAllFadeOut(0x3E8);
-    omOvlCallEx(spC[GWSystem.board], 1, 0, 0);
+    omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
     while (1) {
         MenuPrcVSleep();
     }

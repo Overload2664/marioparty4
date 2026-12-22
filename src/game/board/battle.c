@@ -285,7 +285,7 @@ static void ExecBattle(void) {
         if (var_r27 == 0) {
             HuDataDirClose(DATADIR_BOARD);
             HuDataDirClose(DATADIR_BGUEST);
-            HuDataDirClose(sp8[GWBoardGet()]);
+            HuDataDirClose(getBoardDir21(GWBoardGet()));
             HuPrcSleep(2);
             temp_r28 = battleMGList[battleMGIdx[mgChoice]];
             GWMGAvailSet(temp_r28);

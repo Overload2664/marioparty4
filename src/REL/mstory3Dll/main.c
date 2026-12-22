@@ -1,3 +1,4 @@
+#include "game/board/main.h"
 #include "REL/mstory3Dll.h"
 #include "game/disp.h"
 #include "game/gamework.h"
@@ -136,14 +137,20 @@ void fn_1_A4(void) {
 #endif
 
 void fn_1_40C(void) {
+    // Extra
+    // For extra boards, use the toad's results as default 
+    s32 board = GWSystem.board;
+    if (board >= BOARD_ID_MAIN30) {
+        board = 0;
+    }
     objman_process = omInitObjMan(62, 0x2000);
     omGameSysInit(objman_process);
     switch (omovlevtno) {
         case 0:
-            fn_1_6E34(objman_process, GWSystem.board, GWSystem.bonus_star, GWSystem.party, 0);
+            fn_1_6E34(objman_process, board, GWSystem.bonus_star, GWSystem.party, 0);
             break;
         case 1:
-            fn_1_157F0(objman_process, GWSystem.board, GWSystem.party, 0);
+            fn_1_157F0(objman_process, board, GWSystem.party, 0);
             break;
     }
 }

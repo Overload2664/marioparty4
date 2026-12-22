@@ -620,23 +620,23 @@ void fn_1_1728C(void) {
     }
 }
 
-s32 fn_1_17484(s32 arg0) {
-    if (arg0 == 0 && _CheckFlag(FLAG_ID_MAKE(0, 2))) {
+s32 fn_1_17484(s32 board) {
+    if (board == 0 && _CheckFlag(FLAG_ID_MAKE(0, 2))) {
          return 1;
     }
-    if (arg0 == 1 && _CheckFlag(FLAG_ID_MAKE(0, 3))) {
+    if (board == 1 && _CheckFlag(FLAG_ID_MAKE(0, 3))) {
         return 1;
     }
-    if (arg0 == 2 && _CheckFlag(FLAG_ID_MAKE(0, 4))) {
+    if (board == 2 && _CheckFlag(FLAG_ID_MAKE(0, 4))) {
         return 1;
     }
-    if (arg0 == 3 && _CheckFlag(FLAG_ID_MAKE(0, 5))) {
+    if (board == 3 && _CheckFlag(FLAG_ID_MAKE(0, 5))) {
         return 1;
     }
-    if (arg0 == 4 && _CheckFlag(FLAG_ID_MAKE(0, 6))) {
+    if (board == 4 && _CheckFlag(FLAG_ID_MAKE(0, 6))) {
         return 1;
     }
-    if (arg0 == 5 && _CheckFlag(FLAG_ID_MAKE(0, 7))) {
+    if (board == 5 && _CheckFlag(FLAG_ID_MAKE(0, 7))) {
         return 1;
     }
     return 0;
@@ -817,12 +817,12 @@ void fn_1_18080(void) {
     }
 }
 
-void fn_1_1811C(OMOBJ* arg0, s32 arg1) {
+void fn_1_1811C(OMOBJ* arg0, s32 board) {
     s32 var_r29;
     s32 i;
 
     arg0->work[0] = HuSprGrpCreate(1);
-    var_r29 = HuSprCreate(HuSprAnimRead(HuDataReadNum(DATA_MAKE_NUM(DATADIR_MSTORY3, 75) + arg1, HU_MEMNUM_OVL)), 1000, 0);
+    var_r29 = HuSprCreate(HuSprAnimRead(HuDataReadNum(DATA_MAKE_NUM(DATADIR_MSTORY3, 75) + board, HU_MEMNUM_OVL)), 1000, 0);
     HuSprGrpMemberSet(arg0->work[0], 0, var_r29);
     // TODO: figure out the actual args of this fn_1_15D08 call.
     // It will match as long as the values (arg2 + arg4 / 2) and (arg3 + arg5 / 2) are preserved.
@@ -886,7 +886,7 @@ void fn_1_18558(void) {
     lbl_1_bss_19BC.unk04 = NULL;
 }
 
-void fn_1_18668(OMOBJ* arg0, s32 arg1) {
+void fn_1_18668(OMOBJ* arg0, s32 board) {
     s32 var_r30;
     s32 i;
 
@@ -905,7 +905,7 @@ void fn_1_18668(OMOBJ* arg0, s32 arg1) {
     var_r30 = HuSprCreate(HuSprAnimRead(HuDataReadNum(DATA_MAKE_NUM(DATADIR_MSTORY3, 119), HU_MEMNUM_OVL)), 500, 0);
     HuSprGrpMemberSet(arg0->work[1], 3, var_r30);
     fn_1_15D08(arg0->work[1], 3, 292, 168, 0, 0);
-    var_r30 = HuSprCreate(HuSprAnimRead(HuDataReadNum(arg1 + DATA_MAKE_NUM(DATADIR_MSTORY3, 110), HU_MEMNUM_OVL)), 500, 0);
+    var_r30 = HuSprCreate(HuSprAnimRead(HuDataReadNum(board + DATA_MAKE_NUM(DATADIR_MSTORY3, 110), HU_MEMNUM_OVL)), 500, 0);
     HuSprGrpMemberSet(arg0->work[1], 4, var_r30);
     fn_1_15D08(arg0->work[1], 4, 96, 53, 0, 0);
     var_r30 = HuSprCreate(HuSprAnimRead(HuDataReadNum(DATA_MAKE_NUM(DATADIR_MSTORY3, 138), HU_MEMNUM_OVL)), 500, 0);
@@ -1033,6 +1033,7 @@ void fn_1_19214(void) {
     temp_r3 = omAddObjEx(objman, 0x100, 0x10, 0x10, -1, NULL);
     lbl_1_bss_19BC.unk00 = temp_r3;
     lbl_1_bss_19BC.unk04 = NULL;
+    // TODO(me): Change map specific logo in results
     fn_1_1811C(temp_r3, lbl_1_bss_1A0C.map_number);
     fn_1_18668(temp_r3, lbl_1_bss_1A0C.map_number);
     while (TRUE) {

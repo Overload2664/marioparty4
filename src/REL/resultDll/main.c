@@ -1083,7 +1083,7 @@ void ResultBoardDataRead(void)
         }
     }
     HuDataDirClose(DATADIR_BOARD);
-    statId = HuDataDirReadAsync(resultBoardDirTbl[GWSystem.board]);
+    statId = HuDataDirReadAsync(getBoardDirMdl(GWSystem.board));
     if (statId != -1) {
         while (!HuDataGetAsyncStat(statId)) {
             HuPrcVSleep();
@@ -1209,7 +1209,7 @@ static void SaveExec(void)
     HuSprInit();
     espInit();
     HuPrcVSleep();
-    sprId = espEntry(0x860020, 5000, 0);
+    sprId = espEntry(DATA_MAKE_NUM(DATADIR_WIN, 0x20), 5000, 0);
     espPosSet(sprId, 288.0, 240.0);
     espAttrReset(sprId, HUSPR_ATTR_DISPOFF);
     Hu3DBGColorSet(0, 0, 0);

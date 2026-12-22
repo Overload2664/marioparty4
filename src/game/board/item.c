@@ -164,6 +164,16 @@ static void (*itemRestoreFuncTbl[])(void)
 
 static s32 forceMoveSfxTbl[] = { 0x38, 0x45, 0x42, 0x4D, 0x48, 0x3F };
 
+static s32 newForceMoveSfxTbl[] = { 0x48 };
+
+static s32 getNewForceMoveSfx(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return forceMoveSfxTbl[board];
+    } else {
+        return newForceMoveSfxTbl[board - BOARD_ID_MAIN30];
+    }
+}
+
 static s32 callMotTbl[] = { DATA_MAKE_NUM(DATADIR_MARIOMOT, 82), DATA_MAKE_NUM(DATADIR_LUIGIMOT, 82), DATA_MAKE_NUM(DATADIR_PEACHMOT, 82),
     DATA_MAKE_NUM(DATADIR_YOSHIMOT, 82), DATA_MAKE_NUM(DATADIR_WARIOMOT, 82), DATA_MAKE_NUM(DATADIR_DONKEYMOT, 82),
     DATA_MAKE_NUM(DATADIR_DAISYMOT, 82), DATA_MAKE_NUM(DATADIR_WALUIGIMOT, 82) };
@@ -176,6 +186,26 @@ static s32 callAttackMotTbl[] = { DATA_MAKE_NUM(DATADIR_W01, 31), DATA_MAKE_NUM(
 
 static s32 callAttackMotTbl2[] = { DATA_MAKE_NUM(DATADIR_W01, 32), DATA_MAKE_NUM(DATADIR_W02, 6), DATA_MAKE_NUM(DATADIR_W03, 30),
     DATA_MAKE_NUM(DATADIR_W04, 10), DATA_MAKE_NUM(DATADIR_W05, 8), DATA_MAKE_NUM(DATADIR_W06, 20) };
+
+static s32 newCallAttackMotTbl[] = { DATA_MAKE_NUM(DATADIR_W30, 7) };
+
+static s32 newCallAttackMotTbl2[] = { DATA_MAKE_NUM(DATADIR_W30, 8) };
+
+static s32 getCallAttackMot(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return callAttackMotTbl[board];
+    } else {
+        return newCallAttackMotTbl[board - BOARD_ID_MAIN30];
+    }
+}
+
+static s32 getCallAttackMot2(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return callAttackMotTbl2[board];
+    } else {
+        return newCallAttackMotTbl2[board - BOARD_ID_MAIN30];
+    }
+}
 
 static s32 suitMotTbl[][2] = { { DATA_MAKE_NUM(DATADIR_BKOOPASUIT, 1), DATA_MAKE_NUM(DATADIR_BKOOPASUIT, 2) },
     { DATA_MAKE_NUM(DATADIR_BKOOPASUIT, 4), DATA_MAKE_NUM(DATADIR_BKOOPASUIT, 5) },
@@ -1348,7 +1378,7 @@ static void ExecItemWhistle(void)
     s16 temp_r20;
     s32 temp_r31;
     s16 temp_r28;
-    s16 temp_r19;
+    s16 board;
     s32 var_r26;
     s16 var_r25;
     s16 var_r27;
@@ -1361,9 +1391,9 @@ static void ExecItemWhistle(void)
     temp_r28 = BoardStarHostMdlGet();
     BoardModelPosGet(temp_r28, &spB4);
     sp9C = spB4;
-    temp_r19 = GWBoardGet();
-    temp_r21 = BoardModelMotionCreate(temp_r28, callAttackMotTbl[temp_r19]);
-    temp_r20 = BoardModelMotionCreate(temp_r28, callAttackMotTbl2[temp_r19]);
+    board = GWBoardGet();
+    temp_r21 = BoardModelMotionCreate(temp_r28, getCallAttackMot(board));
+    temp_r20 = BoardModelMotionCreate(temp_r28, getCallAttackMot2(board));
     var_f31 = 0.003921569f * frand8() * 360.0f;
     spA8.x = spA8.y = spA8.z = 0.5f;
     for (var_r31 = 0; var_r31 < 4; var_r31++) {
@@ -1534,7 +1564,7 @@ static void ExecItemWhistle(void)
             if (var_r27 == 0) {
                 var_r27 = 1;
                 BoardModelMotionShiftSet(temp_r28, temp_r21, 0.0f, 3.0f, HU3D_MOTATTR_LOOP);
-                HuAudFXPlay(forceMoveSfxTbl[GWBoardGet()]);
+                HuAudFXPlay(getNewForceMoveSfx(GWBoardGet()));
             }
             sp9C.y += var_f30;
             BoardModelPosSetV(temp_r28, &sp9C);

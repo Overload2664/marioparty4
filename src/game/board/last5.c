@@ -115,6 +115,27 @@ static s32 hostMotTbl[][8] = {
 	},
 };
 
+static s32 newHostMotTbl[][8] = {
+{ 
+		DATA_MAKE_NUM(DATADIR_BLAST5, 55),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 56),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 57),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 58),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 59),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 60),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 61),
+		DATA_MAKE_NUM(DATADIR_BLAST5, 62)
+	}
+};
+
+static s32 getHostMot(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMotTbl[board][idx];
+    } else {
+        return newHostMotTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 static s32 messBaseTbl[] = {
 	MAKE_MESSID(14, 0),
 	MAKE_MESSID(14, 24),
@@ -126,6 +147,30 @@ static s32 messBaseTbl[] = {
 	0,
 	0,
 };
+
+static s32 newMessBaseTbl[] = {
+	MAKE_MESSID(14, 96)
+};
+
+static s32 getMessBase(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return messBaseTbl[board];
+    } else {
+        return newMessBaseTbl[board - BOARD_ID_MAIN30];
+    }
+}
+
+static s32 newLast5MessTbl[] = {
+	MAKE_MESSID(14, 148)
+};
+
+static s32 getLast5Mess(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return MAKE_MESSID(14, 144) + board;
+    } else {
+        return newLast5MessTbl[board - BOARD_ID_MAIN30];
+    }
+}
 
 static float playerOfsTbl[][2] = {
 	{ -94, 0 },
@@ -362,7 +407,7 @@ static void DestroyLast5(void)
 static void ExecLast5(void)
 {
 	s32 i;
-	messBase = messBaseTbl[GWBoardGet()];
+	messBase = getMessBase(GWBoardGet());
 
 	// Extra
 	BoardStarShowHost();
@@ -457,7 +502,7 @@ static void InitHost(void)
 	hostMdl = BoardStarHostMdlGet();
 	BoardModelPosGet(hostMdl, &hostPos);
 	for(i=0; i<8; i++) {
-		hostMot[i] = BoardModelMotionCreate(hostMdl, hostMotTbl[board][i]);
+		hostMot[i] = BoardModelMotionCreate(hostMdl, getHostMot(board, i));
 	}
 	BoardModelMotionStart(hostMdl, 1, 0x40000001);
 	pos.x = 150.0f+spacePos.x;
@@ -488,7 +533,7 @@ static void Last5Main(void)
 	s32 temp_r27;
 	s32 temp_r26;
 	s32 temp_r25;
-	s32 temp_r24;
+	s32 board;
 	s32 temp_r23;
 	s32 temp_r22;
 	s32 temp_r21;
@@ -560,8 +605,8 @@ static void Last5Main(void)
 				break;
 		}
 		HuAudFXPlay(temp_r22);
-		temp_r24 = 11+messBase+temp_r27;
-		BoardWinCreate(2, temp_r24, BoardWinPortraitGetStar());
+		board = 11+messBase+temp_r27;
+		BoardWinCreate(2, board, BoardWinPortraitGetStar());
 		BoardWinInsertMesSet(BoardPlayerGetCharMess(temp_r30), temp_r27);
 		BoardWinWait();
 	}
@@ -579,8 +624,8 @@ static void Last5Main(void)
 			HuPrcVSleep();
 		}
 		BoardStatusItemSet(0);
-		temp_r24 = MAKE_MESSID(14, 144) + GWBoardGet();
-		BoardWinCreate(2, temp_r24, BoardWinPortraitGetStar());
+		board = GWBoardGet();
+		BoardWinCreate(2, getLast5Mess(board), BoardWinPortraitGetStar());
 		BoardWinWait();
 		for(temp_r31=0; temp_r31<2; temp_r31++) {
 			GetTeamResultTarget(temp_r31, &sp6C[temp_r31]);
@@ -719,8 +764,8 @@ static void Last5Main(void)
 	if(GWSystem.last5_effect == 3) {
 		BoardSpaceTypeForce(2, 7);
 	}
-	temp_r24 = 18+messBase+temp_r20;
-	BoardWinCreate(2, temp_r24, BoardWinPortraitGetStar());
+	board = 18+messBase+temp_r20;
+	BoardWinCreate(2, board, BoardWinPortraitGetStar());
 	BoardWinWait();
 	StartHostMove(&sp54, &sp60, 25);
 	BoardPlayerPosGet(temp_r30, &sp48);

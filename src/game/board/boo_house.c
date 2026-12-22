@@ -73,6 +73,26 @@ static s32 hostMesTbl[6][6] = {
         DATA_MAKE_NUM(DATADIR_BOARD, 0x2F),
     },
 };
+
+static s32 newHostMesTbl[][6] = {
+    {
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x24),
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x25),
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x26),
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x27),
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x28),
+        DATA_MAKE_NUM(DATADIR_BOARD, 0x29)
+    }
+};
+
+static s32 getHostMes(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMesTbl[board][idx];
+    } else {
+        return newHostMesTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 static BoardModelParam houseMdlTbl[6] = {
     { DATA_MAKE_NUM(DATADIR_BYOKODORI, 0x00), { 0, 1, 0, 0, 0 }, 0xFFFF },
     { DATA_MAKE_NUM(DATADIR_BYOKODORI, 0x01), { 1, 1, 0, 0, 0 }, 0xFFFF },
@@ -97,6 +117,19 @@ static s32 hostMotTbl[9][3] = {
     { DATA_MAKE_NUM(DATADIR_BGUEST, 0x01), DATA_MAKE_NUM(DATADIR_BGUEST, 0x03), DATA_MAKE_NUM(DATADIR_BGUEST, 0x04) },
     { DATA_MAKE_NUM(DATADIR_BGUEST, 0x01), DATA_MAKE_NUM(DATADIR_BGUEST, 0x03), DATA_MAKE_NUM(DATADIR_BGUEST, 0x04) },
 };
+
+
+static s32 newHostMotTbl[][6] = {
+    { DATA_MAKE_NUM(DATADIR_BGUEST, 0x1D), DATA_MAKE_NUM(DATADIR_BGUEST, 0x1F), DATA_MAKE_NUM(DATADIR_BGUEST, 0x20) }
+};
+
+static s32 getHostMot(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMotTbl[board][idx];
+    } else {
+        return newHostMotTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
 
 // sbss
 static s8 currPlayer;
@@ -257,12 +290,12 @@ static void ExecBooHouse(void)
     BoardPlayerIdleSet(currPlayer);
     BoardMusStart(1, 1, 0x7F, 0);
     BoardModelMotionShiftSet(BoardBooHouseHostGet(), hostMot[0], 0.0f, 10.0f, HU3D_MOTATTR_LOOP);
-    BoardWinCreate(2, hostMesTbl[GWBoardGet()][0], BoardWinPortraitGet());
+    BoardWinCreate(2, getHostMes(GWBoardGet(), 0), BoardWinPortraitGet());
     BoardWinWait();
 
 repeatWindowView:
     HuAudFXPlay(0x4C);
-    BoardWinCreateChoice(1, hostMesTbl[GWBoardGet()][1], BoardWinPortraitGet(), 0);
+    BoardWinCreateChoice(1, getHostMes(GWBoardGet(), 1), BoardWinPortraitGet(), 0);
     if (var_r27 == 0) {
         BoardWinChoiceDisable(0);
     }
@@ -377,7 +410,7 @@ static void OpenBooHouse(void)
     BoardModelMotionStart(temp_r31, 1, 0x40000001);
 
     for (var_r30 = 0; var_r30 < 3; var_r30++) {
-        hostMot[var_r30] = BoardModelMotionCreate(temp_r31, hostMotTbl[GWBoardGet()][var_r30]);
+        hostMot[var_r30] = BoardModelMotionCreate(temp_r31, getHostMot(GWBoardGet(), var_r30));
     }
     BoardModelMotionStart(temp_r31, hostMot[0], 0x40000001);
     BoardModelVisibilitySet(temp_r31, 1);
@@ -482,7 +515,7 @@ static void KillBooHouseModel(void)
 static void ExecNullSteal(void)
 {
     HuAudFXPlay(0x4C);
-    BoardWinCreate(2, hostMesTbl[GWBoardGet()][5], BoardWinPortraitGet());
+    BoardWinCreate(2, getHostMes(GWBoardGet(), 5), BoardWinPortraitGet());
     BoardWinWait();
     BoardWinKill();
 }
@@ -502,7 +535,7 @@ static void ExecStarSteal(void)
     }
     HuAudFXPlay(0xF);
     BoardBooStealTypeSet(1);
-    BoardWinCreate(2, hostMesTbl[GWBoardGet()][3], BoardWinPortraitGet());
+    BoardWinCreate(2, getHostMes(GWBoardGet(), 3), BoardWinPortraitGet());
     BoardWinWait();
     BoardWinKill();
     BoardStatusShowSetAll(0);
@@ -576,7 +609,7 @@ static void ExecCoinSteal(void)
     }
     HuAudFXPlay(0xF);
     BoardBooStealTypeSet(0);
-    BoardWinCreate(2, hostMesTbl[GWBoardGet()][3], BoardWinPortraitGet());
+    BoardWinCreate(2, getHostMes(GWBoardGet(), 3), BoardWinPortraitGet());
     BoardWinWait();
     BoardWinKill();
     BoardStatusShowSetAll(0);
@@ -667,7 +700,7 @@ void ApplySteal(void)
     else {
         ApplyStarSteal();
     }
-    BoardWinCreate(2, hostMesTbl[GWBoardGet()][4], BoardWinPortraitGet());
+    BoardWinCreate(2, getHostMes(GWBoardGet(), 4), BoardWinPortraitGet());
     BoardWinWait();
     BoardWinKill();
 }

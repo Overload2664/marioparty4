@@ -203,6 +203,80 @@ static s8 comInputBall[][2] = {
     { 0xBB, 0xFD }, { 0xB8, 0x00 }, { 0x7F, 0x7F }
 };
 
+static s32 hostMotTbl[9][4] = {
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 1),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 2),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 3),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 4)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST,  9),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 10),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 11),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 12)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 14),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 15),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 16),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 17)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 24),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 25),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 26),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 27)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 29),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 30),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 31),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 32)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 34),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 35),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 36),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 37)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 14),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 15),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 16),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 17)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 42),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 43),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 44),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 45)
+    },
+    {
+        DATA_MAKE_NUM(DATADIR_BGUEST, 42),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 43),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 44),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 45)
+    }
+};
+
+static s32 newHostMotTbl[9][4] = {
+{
+        DATA_MAKE_NUM(DATADIR_BGUEST, 29),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 30),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 31),
+        DATA_MAKE_NUM(DATADIR_BGUEST, 32)
+    }
+};
+
+static s32 getHostMot(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMotTbl[board][idx];
+    } else {
+        return newHostMotTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
+
 void BoardLotteryHostSet(s16 arg0) {
     hostMdl = arg0;
 }
@@ -346,7 +420,7 @@ static void CreateModel(void) {
     BoardModelPosSet(BoardLotteryHostGet(), 0.0f, 0.0f, 0.0f);
     BoardModelVisibilitySet(BoardLotteryHostGet(), 1);
     for (i = 0; i < 4; i++) {
-        lotteryMot[i] = BoardModelMotionCreate(BoardLotteryHostGet(), sp20[GWBoardGet()][i]);
+        lotteryMot[i] = BoardModelMotionCreate(BoardLotteryHostGet(), getHostMot(GWBoardGet(), i));
     }
     BoardModelMotionStart(BoardLotteryHostGet(), lotteryMot[0], 0x40000001);
     BoardModelHookSet(lotteryMdl[0], "toto_heyhoo", BoardLotteryHostGet());
@@ -467,6 +541,9 @@ static void ExecLottery(void) {
             break;
         case BOARD_ID_EXTRA2:
             lotteryMessBase = MAKE_MESSID(6, 82);
+            break;
+        case BOARD_ID_MAIN30:
+            lotteryMessBase = MAKE_MESSID(6, 54);
             break;
     }
     temp_r29 = BoardDataDirReadAsync(DATADIR_BKUJIYA);

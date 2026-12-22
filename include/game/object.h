@@ -113,6 +113,9 @@ void omSystemKeyCheck(OMOBJ *object);
 void omSysPauseEnable(u8 flag);
 void omSysPauseCtrl(s16 flag);
 
+// Extra
+u32 getBoardOvl(u32 board);
+
 extern OMOBJ *omDBGSysKeyObj;
 extern HUPROCESS *omwatchproc;
 extern OMOVL omnextovl;

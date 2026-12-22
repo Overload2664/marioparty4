@@ -1723,6 +1723,17 @@ config.libs = [
         },
     ),
     Rel(
+        "w30Dll",  # Koopa's Seaside Soiree
+        objects={
+            Object(Matching, "REL/w30Dll/main.c"),
+            Object(Matching, "REL/w30Dll/hotel.c"),
+            Object(Matching, "REL/w30Dll/monkey.c"),
+            Object(Matching, "REL/w30Dll/dolphin.c"),
+            Object(Matching, "REL/w30Dll/mg_item.c"),
+            Object(Matching, "REL/w30Dll/mg_coin.c"),
+        },
+    ),
+    Rel(
         "ztardll",
         objects={
             Object(Matching, "REL/ztardll/main.c"),

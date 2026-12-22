@@ -86,6 +86,55 @@ static float mapViewMaxX[] = {
     3000.0f, 1600.0f, 2000.0f
 };
 
+static float newMapViewMinZ[] = {
+    -7000.0f
+};
+
+static float newMapViewMaxZ[] = {
+    1000.0f
+};
+
+static float newMapViewMinX[] = {
+    -4000.0f
+};
+
+static float newMapViewMaxX[] = {
+    4000.0f
+};
+
+static float getMapViewLimit(u32 map, BOOL Z, BOOL min) {
+    if (map < BOARD_ID_MAIN30) {
+        if(Z == TRUE) {
+            if (min == TRUE) {
+                return mapViewMinZ[map];
+            } else {
+                return mapViewMaxZ[map];
+            }
+        } else {
+            if (min == TRUE) {
+                return mapViewMinX[map];
+            } else {
+                return mapViewMaxX[map];
+            }
+        }
+    } else {
+        map -= BOARD_ID_MAIN30;
+        if(Z == TRUE) {
+            if (min == TRUE) {
+                return newMapViewMinZ[map];
+            } else {
+                return newMapViewMaxZ[map];
+            }
+        } else {
+            if (min == TRUE) {
+                return newMapViewMinX[map];
+            } else {
+                return newMapViewMaxX[map];
+            }
+        }
+    }
+}
+
 static float overheadCamZoom[] = {
     14370.0f, 14500.0f, 15000.0f,
     15000.0f, 13000.0f, 15000.0f,
@@ -97,6 +146,30 @@ static float overheadCamPosZ[] = {
     0.0f,    0.0f, 0.0f,
     0.0f, -160.0f, 0.0f
 };
+
+static float newOverheadCamZoom[] = {
+    15000.0f
+};
+
+static float newOverheadCamPosZ[] = {
+    -2500.0f
+};
+
+static s32 getOverheadCamZoom(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return overheadCamZoom[board];
+    } else {
+        return newOverheadCamZoom[board - BOARD_ID_MAIN30];
+    }
+}
+
+static s32 getOverheadCamPosZ(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return overheadCamPosZ[board];
+    } else {
+        return newOverheadCamPosZ[board - BOARD_ID_MAIN30];
+    }
+}
 
 void BoardViewOverheadExec(s32 arg0) {
     if (BoardPauseDisableGet() == 0) {
@@ -218,20 +291,20 @@ static void ExecMapView(void) {
     Vec spC;
     float var_f29;
     float temp_f28;
-    float temp_f27;
-    float temp_f26;
-    float temp_f25;
-    float temp_f24;
+    float maxX;
+    float minX;
+    float maxZ;
+    float minZ;
     u32 var_r28;
     s8 sp9;
     s8 sp8;
 
     SetTargetView();
     CreateButtonWin();
-    temp_f25 = mapViewMaxZ[GWBoardGet()];
-    temp_f24 = mapViewMinZ[GWBoardGet()];
-    temp_f27 = mapViewMaxX[GWBoardGet()];
-    temp_f26 = mapViewMinX[GWBoardGet()];
+    maxZ = getMapViewLimit(GWBoardGet(), TRUE, FALSE);
+    minZ = getMapViewLimit(GWBoardGet(), TRUE, TRUE);
+    maxX = getMapViewLimit(GWBoardGet(), FALSE, FALSE);
+    minX = getMapViewLimit(GWBoardGet(), FALSE, TRUE);
     while (1) {
         var_r28 = HuPadBtnDown[GWPlayer[viewPlayer].port];
         if (var_r28 == 0x200) {
@@ -254,17 +327,17 @@ static void ExecMapView(void) {
             spC.z = var_f29 * cosd(temp_f28);
         }
         VECAdd(&spC, &focusPos, &focusPos);
-        if (focusPos.x < temp_f26) {
-            focusPos.x = temp_f26;
+        if (focusPos.x < minX) {
+            focusPos.x = minX;
         }
-        if (focusPos.x > temp_f27) {
-            focusPos.x = temp_f27;
+        if (focusPos.x > maxX) {
+            focusPos.x = maxX;
         }
-        if (focusPos.z < temp_f24) {
-            focusPos.z = temp_f24;
+        if (focusPos.z < minZ) {
+            focusPos.z = minZ;
         }
-        if (focusPos.z > temp_f25) {
-            focusPos.z = temp_f25;
+        if (focusPos.z > maxZ) {
+            focusPos.z = maxZ;
         }
         BoardModelPosSetV(focusMdl, &focusPos);
         HuPrcVSleep();
@@ -378,9 +451,9 @@ static void SetTargetView(void) {
         sp8.x = -78.0f;
         sp8.y = 0.0f;
         sp8.z = 0.0f;
-        sp14.z = overheadCamPosZ[GWBoardGet()];
+        sp14.z = getOverheadCamPosZ(GWBoardGet());
         BoardCameraMoveSet(0);
-        BoardCameraMotionStartEx(focusMdl, &sp8, &sp14, overheadCamZoom[GWBoardGet()], -1.0f, 1);
+        BoardCameraMotionStartEx(focusMdl, &sp8, &sp14, getOverheadCamZoom(GWBoardGet()), -1.0f, 1);
         BoardCameraMotionWait();
         BoardCameraMoveSet(1);
     }

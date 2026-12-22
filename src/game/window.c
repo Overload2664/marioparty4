@@ -1,3 +1,5 @@
+#include "dolphin/os.h"
+#include "game/board/main.h"
 #include "game/gamework_data.h"
 
 #include "game/armem.h"
@@ -1887,6 +1889,12 @@ static s32 winPortraitTbl[]
           WIN_W01_HOST_TALK_ANM, WIN_W02_HOST_TALK_ANM, WIN_W03_HOST_TALK_ANM, WIN_W04_HOST_TALK_ANM, WIN_W05_HOST_TALK_ANM, WIN_W06_HOST_TALK_ANM,
           WIN_SKELETON_KEY_TALK_ANM, WIN_GREEN_TOAD_TALK_ANM };
 
+static s32 boardPortraitTbl[]
+    = { WIN_KOOPA_TALK_ANM };
+
+static s32 boardStarPortraitTbl[]
+    = { WIN_W06_HOST_TALK_ANM };
+
 s16 HuWinExCreate(float x, float y, s16 w, s16 h, s16 portrait)
 {
     return HuWinExCreateStyled(x, y, w, h, portrait, 0);
@@ -1898,8 +1906,13 @@ static void HuWinExCreatePortrait(s16 window, s16 portrait, float x, float y)
     ANIMDATA *anim;
     WindowData *window_ptr;
     void *data;
-
-    data = HuAR_ARAMtoMRAMFileRead(winPortraitTbl[portrait], HU_MEMNUM_OVL, 2);
+    if (portrait == 1000) {
+        data = HuAR_ARAMtoMRAMFileRead(boardPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
+    } else if (portrait == 1001) {
+        data = HuAR_ARAMtoMRAMFileRead(boardStarPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
+    } else {
+        data = HuAR_ARAMtoMRAMFileRead(winPortraitTbl[portrait], HU_MEMNUM_OVL, 2);
+    }
     anim = HuSprAnimRead(data);
     window_ptr = &winData[window];
     sprite = HuSprCreate(anim, window_ptr->prio - 1, 0);

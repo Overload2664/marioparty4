@@ -101,7 +101,7 @@ void fn_1_A830(void) {
         HuPrcVSleep();
     }
     HuDataDirClose(DATADIR_BOARD);
-    temp_r3 = HuDataDirReadAsync(lbl_1_data_3D8[GWSystem.board]);
+    temp_r3 = HuDataDirReadAsync(getBoardDirMdl(GWSystem.board));
     if (temp_r3 != -1) {
         while (HuDataGetAsyncStat(temp_r3) == 0) {
             HuPrcVSleep();
@@ -172,7 +172,7 @@ void fn_1_ABAC(void) {
     CharMotionInit(GWPlayerCfg[3].character);
     HuAudSeqAllFadeOut(1000);
     HuAudSStreamAllFadeOut(1000);
-    omOvlCallEx(sp8[GWSystem.board], 1, 0, 0);
+    omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
     while (TRUE) {
         fn_1_B8C();
     }

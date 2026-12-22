@@ -277,7 +277,7 @@ void CreatePauseScreen(void) {
     HuSprAttrSet(pauseCursorPos, 1, 8);
     pauseSprGrp = HuSprGrpCreate(7);
     HuSprGrpPosSet(pauseSprGrp, 0.0f, 0.0f);
-    BoardSpriteCreate(boardLogoTbl[GWBoardGet()], 900, 0, &sp8);
+    BoardSpriteCreate(getLogoSpr(GWBoardGet()), 900, 0, &sp8);
     HuSprGrpMemberSet(pauseSprGrp, 0, sp8);
     HuSprPosSet(pauseSprGrp, 0, 288.0f, 120.0f);
     HuSprAttrSet(pauseSprGrp, 0, 4);

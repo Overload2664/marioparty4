@@ -1,3 +1,4 @@
+#include "dolphin/os.h"
 #include "game/data.h"
 #include "game/process.h"
 #include "game/printfunc.h"
@@ -158,7 +159,7 @@ void fn_1_0(void)
 	if(_CheckFlag(0x1000B)) {
 		status = HuDataDirReadAsync(DATADIR_W10);
 	} else {
-		status = HuDataDirReadAsync(lbl_1_data_5A8[GWSystem.board]);
+		status = HuDataDirReadAsync(getBoardDirMdl(GWSystem.board));
 	}
 	if(status != -1) {
 		while(!HuDataGetAsyncStat(status)) {
@@ -463,7 +464,7 @@ void fn_1_EC(void)
 				{
 					OMOVLHIS *his = omOvlHisGet(0);
 					omOvlHisChg(0, DLL_mstory3dll, 0, 0);
-					omOvlCallEx(boardOvlTbl[GWSystem.board], 1, 0, 0);
+					omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
 				}
 				break;
 				
@@ -508,7 +509,7 @@ void fn_1_EC(void)
 				{
 					OMOVLHIS *his = omOvlHisGet(0);
 					omOvlHisChg(0, DLL_mstory3dll, 0, 0);
-					omOvlCallEx(boardOvlTbl[GWSystem.board], 1, 0, 0);
+					omOvlCallEx(getBoardOvl(GWSystem.board), 1, 0, 0);
 				}
 				break;
 				

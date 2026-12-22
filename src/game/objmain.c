@@ -1,4 +1,5 @@
 #include "game/audio.h"
+#include "game/board/main.h"
 #include "game/chrman.h"
 #include "game/esprite.h"
 #include "game/flag.h"
@@ -575,4 +576,16 @@ char omPauseChk(void)
 OMOVL omCurrentOvlGet(void)
 {
     return omcurovl;
+}
+
+// Extra
+u32 getBoardOvl(u32 board) {
+    u32 oldTbl[] = { DLL_w01dll, DLL_w02dll, DLL_w03dll, DLL_w04dll, DLL_w05dll, DLL_w06dll, DLL_w10dll };
+    u32 newTbl[] = { DLL_w30dll};
+
+    if (board < BOARD_ID_MAIN30) {
+        return oldTbl[board];
+    } else {
+        return newTbl[board - BOARD_ID_MAIN30];
+    }
 }

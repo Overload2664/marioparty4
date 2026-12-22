@@ -452,6 +452,7 @@ begin:
             }
 
         case BOARD_ID_MAIN5:
+        case BOARD_ID_MAIN30:
             if (star_total == 1) {
                 if (random_pos <= 1 || random_pos >= 4) {
                     goto begin;

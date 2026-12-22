@@ -173,6 +173,10 @@ void BoardObjectSetup(BoardFunc create, BoardFunc destroy)
         case DLL_w21dll:
             GWSystem.board = BOARD_ID_EXTRA2;
             break;
+
+        case DLL_w30dll:
+            GWSystem.board = BOARD_ID_MAIN30;
+            break;
     }
 }
 
@@ -783,7 +787,7 @@ static void DestroyBoard(void)
     }
     BoardModelKillAll();
     BoardWinKillAll();
-    HuDataDirClose(dir_table[GWBoardGet()]);
+    HuDataDirClose(getBoardDir21(GWBoardGet()));
     HuDataDirClose(DATADIR_EFFECT);
     HuDataDirClose(DATADIR_BGUEST);
     HuDataDirClose(DATADIR_BKOOPASUIT);
@@ -2281,5 +2285,79 @@ void BoardDataAsyncWait(s32 status)
     }
     while(!HuDataGetAsyncStat(status)) {
         HuPrcVSleep();
+    }
+}
+
+// Extra
+s32 getBoardDir21(u32 board) {
+	s32 old_dir_table[] = {
+		DATADIR_W01,
+		DATADIR_W02,
+		DATADIR_W03,
+		DATADIR_W04,
+		DATADIR_W05,
+		DATADIR_W06,
+		DATADIR_W10,
+		DATADIR_W20,
+		DATADIR_W21
+	};
+
+	s32 new_dir_table[] = {
+		DATADIR_W30
+	};
+
+	if (board < BOARD_ID_MAIN30) {
+		return old_dir_table[board];
+	} else {
+		return new_dir_table[board - BOARD_ID_MAIN30];
+	}
+}
+
+// Extra
+s32 getBoardDirMdl(u32 board) {
+	s32 old_dir_table[] = {
+    DATADIR_W01,
+    DATADIR_W02,
+    DATADIR_W03,
+    DATADIR_W04,
+    DATADIR_W05,
+    DATADIR_W06,
+    DATADIR_W10,
+    DATADIR_MARIOMDL1,
+    DATADIR_LUIGIMDL1,
+    DATADIR_PEACHMDL1,
+    DATADIR_YOSHIMDL1,
+    DATADIR_WARIOMDL1,
+    DATADIR_DONKEYMDL1,
+    DATADIR_DAISYMDL1,
+    DATADIR_WALUIGIMDL1,
+	};
+
+	s32 new_dir_table[] = {
+		DATADIR_W30
+	};
+
+	if (board < BOARD_ID_MAIN30) {
+		return old_dir_table[board];
+	} else {
+		return new_dir_table[board - BOARD_ID_MAIN30];
+	}
+}
+
+static s32 logoSprTbl[] = {
+    DATA_MAKE_NUM(DATADIR_BOARD, 0x57), DATA_MAKE_NUM(DATADIR_BOARD, 0x58), DATA_MAKE_NUM(DATADIR_BOARD, 0x59),
+    DATA_MAKE_NUM(DATADIR_BOARD, 0x5A), DATA_MAKE_NUM(DATADIR_BOARD, 0x5B), DATA_MAKE_NUM(DATADIR_BOARD, 0x5C),
+    DATA_MAKE_NUM(DATADIR_BOARD, 0x57), DATA_MAKE_NUM(DATADIR_BOARD, 0x5D), DATA_MAKE_NUM(DATADIR_BOARD, 0x5E)
+};
+
+static s32 newLogoSprTbl[] = {
+    DATA_MAKE_NUM(DATADIR_BOARD, 0x5B)
+};
+
+s32 getLogoSpr(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return logoSprTbl[board];
+    } else {
+        return newLogoSprTbl[board - BOARD_ID_MAIN30];
     }
 }

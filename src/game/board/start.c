@@ -109,11 +109,17 @@ static s32 startMesTbl[9][5] = {
     { MAKE_MESSID(0x15, 0x3B), MAKE_MESSID(0x15, 0x3C), MAKE_MESSID(0x15, 0x3D), MAKE_MESSID(0x15, 0x3E), MAKE_MESSID(0x15, 0x3F) }
 };
 
-static s32 logoSprTbl[] = {
-    DATA_MAKE_NUM(DATADIR_BOARD, 0x57), DATA_MAKE_NUM(DATADIR_BOARD, 0x58), DATA_MAKE_NUM(DATADIR_BOARD, 0x59),
-    DATA_MAKE_NUM(DATADIR_BOARD, 0x5A), DATA_MAKE_NUM(DATADIR_BOARD, 0x5B), DATA_MAKE_NUM(DATADIR_BOARD, 0x5C),
-    DATA_MAKE_NUM(DATADIR_BOARD, 0x57), DATA_MAKE_NUM(DATADIR_BOARD, 0x5D), DATA_MAKE_NUM(DATADIR_BOARD, 0x5E)
+static s32 newStartMesTbl[][5] = {
+    { MAKE_MESSID(0x15, 0x05), MAKE_MESSID(0x15, 0x0B), MAKE_MESSID(0x15, 0x11), MAKE_MESSID(0x15, 0x1A), MAKE_MESSID(0x15, 0x20) }
 };
+
+static s32 getStartMes(u32 board, u32 idx) {
+    if (board < BOARD_ID_MAIN30) {
+        return startMesTbl[board][idx];
+    } else {
+        return newStartMesTbl[board - BOARD_ID_MAIN30][idx];
+    }
+}
 
 void BoardStartExec(void) {
     startProc = HuPrcChildCreate(ExecStart, 0x2007, 0x3800, 0, boardMainProc);
@@ -245,7 +251,7 @@ static void ShowLogo(void) {
     s16 anglePosY;
 
     logoSprGrp = HuSprGrpCreate(1);
-    BoardSpriteCreate(logoSprTbl[GWBoardGet()], 1000, 0, &logoSpr);
+    BoardSpriteCreate(getLogoSpr(GWBoardGet()), 1000, 0, &logoSpr);
     HuSprGrpMemberSet(logoSprGrp, 0, logoSpr);
     HuSprAttrSet(logoSprGrp, 0, 1);
     HuSprAttrSet(logoSprGrp, 0, 8);
@@ -667,10 +673,10 @@ static void ExecStartRoll(void) {
             HuPrcVSleep();
         }
         _CheckFlag(FLAG_ID_MAKE(1, 11));
-        id = startMesTbl[GWBoardGet()][0];
+        id = getStartMes(GWBoardGet(), 0);
         BoardWinCreate(2, id, BoardWinPortraitGetStar());
         BoardWinWait();
-        id = startMesTbl[GWBoardGet()][1];
+        id = getStartMes(GWBoardGet(), 1);
         BoardWinCreate(2, id, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
@@ -709,7 +715,7 @@ static void ExecStartRoll(void) {
             BoardTutorialHookExec(3, i);
         } else {
             if (i == 0) {
-                id = startMesTbl[GWBoardGet()][2];
+                id = getStartMes(GWBoardGet(), 2);
             } else {
                 id = playerOrderMesTbl[i - 1];
             }
@@ -730,7 +736,7 @@ static void ExecStartRoll(void) {
         BoardPlayerIdleSet(i);
     }
     if (!_CheckFlag(FLAG_ID_MAKE(1, 11))) {
-        id = startMesTbl[GWBoardGet()][3];
+        id = getStartMes(GWBoardGet(), 3);
         BoardWinCreate(2, id, BoardWinPortraitGetStar());
         BoardWinWait();
         HuPrcSleep(30);
@@ -779,7 +785,7 @@ static void ExecStartRoll(void) {
         for (i = 0; i < 4; i++) {
             BoardPlayerIdleSet(i);
         }
-        id = startMesTbl[GWBoardGet()][4];
+        id = getStartMes(GWBoardGet(), 4);
         BoardWinCreate(2, id, BoardWinPortraitGetStar());
         BoardWinWait();
         BoardWinKill();
@@ -815,6 +821,10 @@ static void InitCamera(void) {
             break;
         case BOARD_ID_EXTRA2:
             camStartFocusPos.z -= 250.0f;
+            camStartFocusPos.x -= 150.0f;
+            break;
+        case BOARD_ID_MAIN30:
+            camStartFocusPos.z -= 400.0f;
             camStartFocusPos.x -= 150.0f;
             break;
     }

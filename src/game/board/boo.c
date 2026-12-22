@@ -197,6 +197,18 @@ static s32 hostMess[] = {
     MAKE_MESSID(7, 44)
 };
 
+static s32 newHostMessTbl[] = {
+    MAKE_MESSID(7, 38),
+};
+
+static s32 getHostMess(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return hostMess[board];
+    } else {
+        return newHostMessTbl[board - BOARD_ID_MAIN30];
+    }
+}
+
 static s32 ballMdlTbl[] = {
     DATA_MAKE_NUM(DATADIR_BYOKODORI, 2),
     DATA_MAKE_NUM(DATADIR_BYOKODORI, 6)
@@ -265,7 +277,7 @@ s32 BoardBooStealTypeSet(s32 arg0) {
     }
     if (_CheckFlag(FLAG_ID_MAKE(1, 24))) {
         var_r25 = BoardWinPortraitGet();
-        var_r28 = hostMess[GWBoardGet()];
+        var_r28 = getHostMess(GWBoardGet());
     } else {
         var_r25 = 3;
         var_r28 = MAKE_MESSID(18, 25);

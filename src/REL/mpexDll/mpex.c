@@ -261,7 +261,7 @@ void fn_1_33F8(void)
         HuSprInit();
         espInit();
         HuPrcVSleep();
-        var_r31 = espEntry(0x860020, 0x1388, 0);
+        var_r31 = espEntry(DATA_MAKE_NUM(DATADIR_WIN, 0x20), 0x1388, 0);
         espPosSet(var_r31, 288.0f, 240.0f);
         espAttrReset(var_r31, HUSPR_ATTR_DISPOFF);
         Hu3DBGColorSet(0, 0, 0);
