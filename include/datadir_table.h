@@ -144,3 +144,4 @@ DATADIR(EX_MSTORY3, "data/ex_mstory3.bin")
 
 // Extra Boards
 DATADIR(W30, "data/w30.bin")
+DATADIR(W30_META, "data/w30_meta.bin")

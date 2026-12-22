@@ -2351,7 +2351,7 @@ static s32 logoSprTbl[] = {
 };
 
 static s32 newLogoSprTbl[] = {
-    DATA_MAKE_NUM(DATADIR_BOARD, 0x5B)
+    DATA_MAKE_NUM(DATADIR_W30_META, 1)
 };
 
 s32 getLogoSpr(u32 board) {

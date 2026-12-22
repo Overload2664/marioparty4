@@ -1890,10 +1890,10 @@ static s32 winPortraitTbl[]
           WIN_SKELETON_KEY_TALK_ANM, WIN_GREEN_TOAD_TALK_ANM };
 
 static s32 boardPortraitTbl[]
-    = { WIN_KOOPA_TALK_ANM };
+    = { DATA_MAKE_NUM(DATADIR_W30_META, 0) };
 
 static s32 boardStarPortraitTbl[]
-    = { WIN_W06_HOST_TALK_ANM };
+    = { DATA_MAKE_NUM(DATADIR_W30_META, 0) };
 
 s16 HuWinExCreate(float x, float y, s16 w, s16 h, s16 portrait)
 {
@@ -1907,9 +1907,9 @@ static void HuWinExCreatePortrait(s16 window, s16 portrait, float x, float y)
     WindowData *window_ptr;
     void *data;
     if (portrait == 1000) {
-        data = HuAR_ARAMtoMRAMFileRead(boardPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
+        data = HuDataSelHeapReadNum(boardPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
     } else if (portrait == 1001) {
-        data = HuAR_ARAMtoMRAMFileRead(boardStarPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
+        data = HuDataSelHeapReadNum(boardStarPortraitTbl[GWBoardGet() - BOARD_ID_MAIN30], HU_MEMNUM_OVL, 2);
     } else {
         data = HuAR_ARAMtoMRAMFileRead(winPortraitTbl[portrait], HU_MEMNUM_OVL, 2);
     }
