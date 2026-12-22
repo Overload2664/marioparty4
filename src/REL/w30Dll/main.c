@@ -29,8 +29,8 @@ BoardMapObject lbl_1_data_0[7] = {
 };
 s16 lbl_1_data_118 = 0xFFFF;
 s16 lbl_1_data_11A = 0xFFFF;
-s16 lbl_1_data_11C = 0xFFFF;
-s16 lbl_1_data_11E = 0xFFFF;
+s16 starHostMdl = 0xFFFF;
+s16 hostMdl = 0xFFFF;
 s16 lbl_1_data_120 = 0xFFFF;
 s32 lbl_1_data_124[8] = {
     DATA_MAKE_NUM(DATADIR_MARIOMOT, 0x00),
@@ -76,11 +76,11 @@ void BoardCreate(void)
     fn_8006DDE8(lbl_1_data_11A, -1.0f);
     BoardModelPosSet(lbl_1_data_11A, 0.0f, 0.0f, 0.0f);
     BoardModelMotionStart(lbl_1_data_11A, 0, 0x40000001);
-    lbl_1_data_11C = BoardModelCreate(DATA_MAKE_NUM(DATADIR_W30, 0x05), lbl_1_data_144, 0);
-    BoardModelPosSet(lbl_1_data_11C, 0.0f, 0.0f, 0.0f);
-    BoardModelMotionStart(lbl_1_data_11C, 1, 0x40000001);
-    lbl_1_data_11E = BoardModelCreate(0x2001C, &lbl_1_data_14C, 0);
-    BoardModelMotionStart(lbl_1_data_11E, 1, 0x40000001);
+    starHostMdl = BoardModelCreate(DATA_MAKE_NUM(DATADIR_W30, 0x05), lbl_1_data_144, 0);
+    BoardModelPosSet(starHostMdl, 0.0f, 0.0f, 0.0f);
+    BoardModelMotionStart(starHostMdl, 1, 0x40000001);
+    hostMdl = BoardModelCreate(0x2001C, &lbl_1_data_14C, 0);
+    BoardModelMotionStart(hostMdl, 1, 0x40000001);
     BoardLightHookSet(&fn_1_744, &fn_1_788);
 
     for (i = 0; i < ARRAY_COUNT(lbl_1_data_0); i++) {
@@ -105,13 +105,13 @@ void BoardCreate(void)
     fn_1_92C();
     fn_1_13D4();
     // fn_1_2B40(); // Makes the water effect
-    BoardSpaceWalkEventFuncSet(&fn_1_82C);
-    BoardSpaceWalkMiniEventFuncSet(&fn_1_1114);
-    BoardSpaceLandEventFuncSet(&fn_1_78C);
-    BoardStarHostSet(lbl_1_data_11C);
-    BoardBooHouseHostSet(lbl_1_data_11E);
-    BoardShopHostSet(lbl_1_data_11E);
-    BoardLotteryHostSet(lbl_1_data_11E);
+    BoardSpaceWalkEventFuncSet(&WalkEvent);
+    BoardSpaceWalkMiniEventFuncSet(&WalkMiniEvent);
+    BoardSpaceLandEventFuncSet(&LandEvent);
+    BoardStarHostSet(starHostMdl);
+    BoardBooHouseHostSet(hostMdl);
+    BoardShopHostSet(hostMdl);
+    BoardLotteryHostSet(hostMdl);
 }
 
 void BoardDestroy(void)
@@ -124,13 +124,13 @@ void BoardDestroy(void)
             lbl_1_bss_14[var_r31] = 0;
         }
     }
-    if (lbl_1_data_11E != -1) {
-        BoardModelKill(lbl_1_data_11E);
-        lbl_1_data_11E = -1;
+    if (hostMdl != -1) {
+        BoardModelKill(hostMdl);
+        hostMdl = -1;
     }
-    if (lbl_1_data_11C != -1) {
-        BoardModelKill(lbl_1_data_11C);
-        lbl_1_data_11C = -1;
+    if (starHostMdl != -1) {
+        BoardModelKill(starHostMdl);
+        starHostMdl = -1;
     }
     if (lbl_1_data_118 != -1) {
         BoardModelKill(lbl_1_data_118);
@@ -155,25 +155,25 @@ void fn_1_744(void)
 
 void fn_1_788(void) { }
 
-s32 fn_1_78C(void)
+s32 LandEvent(void)
 {
-    s32 var_r30 = GWSystem.player_curr;
-    s32 var_r29 = GWPlayer[var_r30].space_curr;
+    s32 player_curr = GWSystem.player_curr;
+    s32 space_curr = GWPlayer[player_curr].space_curr;
     s32 var_r28;
-    u32 temp_r3;
+    u32 space_flag;
 
-    temp_r3 = BoardSpaceFlagGet(0, var_r29);
-    if ((temp_r3 & 2) != 0) {
+    space_flag = BoardSpaceFlagGet(0, space_curr);
+    if ((space_flag & 2) != 0) {
         fn_1_1E44();
         return;
     }
-    if ((temp_r3 & 0x40) != 0) {
-        var_r28 = (temp_r3 & 0x38) >> 3;
-        fn_1_4034(var_r28);
+    if ((space_flag & 0x40) != 0) {
+        var_r28 = (space_flag & 0x38) >> 3;
+        dolphinTeleportPlayer(var_r28);
     }
 }
 
-s32 fn_1_82C(void)
+s32 WalkEvent(void)
 {
     s32 temp_r30;
     BoardSpace *temp_r3;
@@ -394,7 +394,7 @@ void fn_1_E40(void)
     BoardPlayerMotionStart(temp_r31, 1, 0x40000001);
 }
 
-s32 fn_1_1114(void)
+s32 WalkMiniEvent(void)
 {
     u32 temp_r31;
     s16 var_r30 = GWPlayer[GWSystem.player_curr].space_curr;

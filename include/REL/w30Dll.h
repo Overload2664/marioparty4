@@ -41,8 +41,8 @@ void BoardCreate(void);
 void BoardDestroy(void);
 void fn_1_744(void);
 void fn_1_788(void);
-s32 fn_1_78C(void);
-s32 fn_1_82C(void);
+s32 LandEvent(void);
+s32 WalkEvent(void);
 void fn_1_92C(void);
 void fn_1_950(void);
 void fn_1_954(void);
@@ -50,7 +50,7 @@ void fn_1_D4C(void);
 void fn_1_D84(void);
 void fn_1_E04(void);
 void fn_1_E40(void);
-s32 fn_1_1114(void);
+s32 WalkMiniEvent(void);
 s32 fn_1_1208(s16, float, float);
 
 void fn_1_13D4(void);
@@ -69,7 +69,7 @@ void fn_1_3E8C(void);
 
 void fn_1_3F74(void);
 void fn_1_3FD8(void);
-void fn_1_4034(s32);
+void dolphinTeleportPlayer(s32);
 void fn_1_4EB4(s32, s32, Vec *);
 void fn_1_5648(void);
 void fn_1_5794(s32, s32, Vec *);
@@ -133,8 +133,8 @@ void fn_1_B3C4(OMOBJ *);
 extern BoardMapObject lbl_1_data_0[7];
 extern s16 lbl_1_data_118;
 extern s16 lbl_1_data_11A;
-extern s16 lbl_1_data_11C;
-extern s16 lbl_1_data_11E;
+extern s16 starHostMdl;
+extern s16 hostMdl;
 extern s16 lbl_1_data_120;
 extern s32 lbl_1_data_124[8];
 extern s32 lbl_1_data_144[2];
@@ -206,7 +206,7 @@ extern ANIMDATA *lbl_1_bss_78;
 
 extern s16 lbl_1_bss_72[2];
 extern s16 lbl_1_bss_6C[3];
-extern s32 lbl_1_bss_68;
+extern s32 player_curr;
 extern s16 lbl_1_bss_64;
 extern s16 lbl_1_bss_58[6];
 

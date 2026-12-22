@@ -1,6 +1,8 @@
 #include "REL/w30Dll.h"
 
 #include "game/audio.h"
+#include "game/board/com.h"
+#include "game/board/view.h"
 #include "game/chrman.h"
 #include "game/frand.h"
 #include "game/hu3d.h"
@@ -12,11 +14,13 @@
 #include "game/board/window.h"
 
 #include "ext_math.h"
+#include "game/window.h"
+#include "types.h"
 
 // bss
 s16 lbl_1_bss_72[2];
 s16 lbl_1_bss_6C[3];
-s32 lbl_1_bss_68;
+s32 player_curr;
 s16 lbl_1_bss_64;
 s16 lbl_1_bss_58[6];
 
@@ -83,223 +87,309 @@ void fn_1_3FD8(void)
     HuPrcEnd();
 }
 
-void fn_1_4034(s32 arg0)
+void dolphinTeleportPlayer(s32 arg0)
 {
+    const s32 TELEPORT_TIME = 60;
+    // West, Northeast, Southeast
+    const s32 SPACES[] = {70, 49, 45};
     Vec sp40;
     Vec sp34;
     Vec sp28;
     Vec sp1C;
     s16 sp14[4];
-    s32 sp10;
+    s32 character;
     f32 temp_f22;
     f32 temp_f25;
     f32 var_f26;
     f32 var_f27;
     s16 var_r30;
-    s32 var_r27;
+    s32 target_space;
     BoardSpace *var_r25;
     OMOBJ *temp_r24;
     BoardSpace *var_r28;
-    s32 var_r31;
-    s32 temp_r26;
+    s32 i;
+    BOOL in_special_spaces = FALSE;
+    s32 special_space_index = 0;
+    s32 space_dest_idx;
+    s32 space_curr = GWPlayer[player_curr].space_curr;
+    s32 win;
+    s32 choice;
+    
+    player_curr = GWSystem.player_curr;
+    character = GWPlayer[player_curr].character;
 
-    lbl_1_bss_68 = GWSystem.player_curr;
-    sp10 = GWPlayer[lbl_1_bss_68].character;
-
-    for (var_r31 = 0; var_r31 < 2; var_r31++) {
-        lbl_1_bss_72[var_r31] = BoardPlayerMotionCreate(lbl_1_bss_68, lbl_1_data_2EC[var_r31] | lbl_1_data_124[GWPlayer[lbl_1_bss_68].character]);
+    for (i = 0; i < ARRAY_COUNT(SPACES); i++) {
+        if (space_curr == SPACES[i]) {
+            special_space_index = i;
+            in_special_spaces = TRUE;
+            break;
+        } 
     }
 
-    for (var_r31 = 0; var_r31 < 3; var_r31++) {
-        lbl_1_bss_6C[var_r31] = BoardModelCreate(DATA_MAKE_NUM(DATADIR_BOARD, 0x0A), NULL, 1);
-        BoardModelAttrSet(lbl_1_bss_6C[var_r31], 0x40000001);
-        BoardModelVisibilitySet(lbl_1_bss_6C[var_r31], 0);
+    if (!in_special_spaces) {
+        return;
     }
-    fn_1_65E8();
-    var_r27 = BoardSpaceLinkFlagSearch(0, GWPlayer[lbl_1_bss_68].space_curr, 0x02000000);
-    BoardPlayerMoveBetween(lbl_1_bss_68, GWPlayer[lbl_1_bss_68].space_curr, var_r27);
-    var_r28 = BoardSpaceGet(0, var_r27);
 
-    var_r31 = 0;
-    while (var_r31 < var_r28->link_cnt) {
-        var_r25 = BoardSpaceGet(0, var_r28->link[var_r31]);
-        if ((var_r25->flag & 0x02000000) == 0) {
-            var_r31++;
-            continue;
-        }
-        break;
-    }
-    temp_r26 = var_r28->link[var_r31];
-    BoardPlayerMotBlendSet(lbl_1_bss_68, lbl_1_data_25C[arg0].y - 180.0f, 5);
-
-    while (BoardPlayerMotBlendCheck(lbl_1_bss_68) == 0) {
-        HuPrcVSleep();
-    }
-    BoardPlayerIdleSet(lbl_1_bss_68);
-    HuPrcSleep(8);
-    lbl_1_bss_64 = BoardModelCreate(DATA_MAKE_NUM(DATADIR_W30, 0x26), lbl_1_data_244, 0);
-    Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), lbl_1_data_22C[arg0], &sp40);
-    VECAdd(&sp40, &lbl_1_data_2A4[arg0], &sp40);
-    BoardModelMotionStart(lbl_1_bss_64, 4, 0);
-    sp40.y = -50.0f;
-    BoardModelPosSetV(lbl_1_bss_64, &sp40);
-    BoardModelRotSetV(lbl_1_bss_64, &lbl_1_data_25C[arg0]);
-    fn_1_66C0(0, &sp40);
-
-    var_r30 = 0;
-    while (BoardModelMotionTimeGet(lbl_1_bss_64) < BoardModelMotionMaxTimeGet(lbl_1_bss_64)) {
-        if (BoardModelMotionTimeGet(lbl_1_bss_64) > 50.0f && var_r30 == 0) {
-            var_r30++;
-            HuAudFXPlay(0x47D);
-            HuAudFXPlay(0x48E);
-        }
-        if (BoardModelMotionTimeGet(lbl_1_bss_64) > 70.0f && var_r30 == 1) {
-            var_r30++;
-            HuAudFXPlay(0x47E);
-        }
-        if (BoardModelMotionTimeGet(lbl_1_bss_64) > 105.0f && var_r30 == 2) {
-            var_r30++;
-            HuAudFXPlay(0x481);
-        }
-        HuPrcVSleep();
-    }
-    BoardModelMotionStart(lbl_1_bss_64, 1, 0x40000001);
-    temp_r24 = fn_1_66C0(2, &sp40);
+    BoardPlayerIdleSet(player_curr);
     BoardCameraViewSet(2);
-    BoardCameraMotionWait();
-    HuAudFXPlay(0x480);
-    BoardWinCreate(2, MAKE_MESSID(39, 7), 0xA);
-    BoardWinWait();
-    BoardWinKill();
-    if (arg0 >= 4) {
-        HuPrcChildCreate(fn_1_3F74, 0x2001, 0x800, 0, boardMainProc);
-    }
-    if ((arg0 & 1) != 0) {
-        var_r27 = arg0 - 1;
-    }
-    else {
-        var_r27 = arg0 + 1;
-    }
-    Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), lbl_1_data_22C[var_r27], &sp34);
-    temp_f25 = atan2d(sp34.x - sp40.x, sp34.z - sp40.z);
-    BoardModelMotionShiftSet(lbl_1_bss_64, 2, 0.0f, 10.0f, HU3D_MOTATTR_LOOP);
 
-    while (fn_1_1208(lbl_1_bss_64, temp_f25, 10.0f) == 0) {
+    for (i = 0; i < 30; i++) {
         HuPrcVSleep();
     }
 
-    BoardPlayerPosGet(lbl_1_bss_68, &sp28);
-    var_f27 = sqrtf(((sp40.x - sp28.x) * (sp40.x - sp28.x)) + ((sp40.z - sp28.z) * (sp40.z - sp28.z)));
-    VECSubtract(&sp40, &sp28, &sp1C);
-    VECNormalize(&sp1C, &sp1C);
-    VECScale(&sp1C, &sp1C, var_f27 / 50.0f);
-    BoardPlayerMotionStart(lbl_1_bss_68, 4, 0);
-    var_f26 = 0.0f;
-    temp_f22 = 15.0f;
+    while (TRUE) {
+        BoardWinCreateChoice(1, MAKE_MESSID(59, 0), BoardWinPortraitGetStar(), 0);
+        BoardWinAttrSet(0x10);
 
-loop_37:
-    sp1C.y = temp_f22 - (0.075f * (0.25f * (var_f26 * var_f26)));
-    var_f26++;
-    VECAdd(&sp28, &sp1C, &sp28);
-    var_f27 = sqrtf(((sp40.x - sp28.x) * (sp40.x - sp28.x)) + ((sp40.z - sp28.z) * (sp40.z - sp28.z)));
-    if (var_f27 < 5.0f) {
-        sp1C.x = sp1C.z = 0.0f;
-        sp28.x = sp40.x;
-        sp28.z = sp40.z;
-    }
-
-    if (sp28.y <= 20.0f + sp40.y) {
-        sp28.y = 20.0f + sp40.y;
-    }
-    else {
-        BoardPlayerPosSetV(lbl_1_bss_68, &sp28);
-        HuPrcVSleep();
-        goto loop_37;
-    }
-    BoardPlayerPosSetV(lbl_1_bss_68, &sp28);
-    BoardPlayerMotionStart(lbl_1_bss_68, lbl_1_bss_72[0], 0);
-
-    while (fn_1_1208(BoardPlayerModelGet(lbl_1_bss_68), temp_f25, 10.0f) == 0) {
-        HuPrcVSleep();
-    }
-
-    while (BoardPlayerMotionEndCheck(lbl_1_bss_68) == 0) {
-        HuPrcVSleep();
-    }
-
-    BoardPlayerMotionStart(lbl_1_bss_68, lbl_1_bss_72[1], 0x40000001);
-    HuPrcSleep(0x12);
-    temp_r24->work[1] = 1;
-    if (arg0 < 4) {
-        fn_1_4EB4(arg0, temp_r26, &sp34);
-    }
-    else {
-        fn_1_5794(arg0, temp_r26, &sp34);
-    }
-    BoardModelPosGet(lbl_1_bss_64, &sp40);
-    BoardPlayerPosGet(lbl_1_bss_68, &sp28);
-    var_f27 = atan2d(sp40.x - sp28.x, sp40.z - sp28.z);
-    BoardPlayerMotBlendSet(lbl_1_bss_68, var_f27, 0xF);
-
-    while (BoardPlayerMotBlendCheck(lbl_1_bss_68) == 0) {
-        HuPrcVSleep();
-    }
-
-    fn_1_66C0(1, &sp40);
-    BoardModelMotionShiftSet(lbl_1_bss_64, 5, 0.0f, 5.0f, HU3D_MOTATTR_NONE);
-    var_r30 = 0;
-    var_r31 = 0;
-
-    while (var_r31 < 0x5AU) {
-        if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 15.0f) && (var_r30 == 0)) {
-            var_r30++;
-            HuAudFXPlay(0x47D);
-            if (arg0 >= 4) {
-                BoardAudSeqFadeOut(1, 0x3E8);
-                HuPrcChildCreate(fn_1_3FD8, 0x2001, 0x800, 0, boardMainProc);
-            }
+        if (GWPlayer[player_curr].com != 0) {
+            BoardComKeySetDown();
         }
-        if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 30.0f) && (var_r30 == 1)) {
-            var_r30++;
-            HuAudFXPlay(0x47E);
+
+        BoardWinWait();
+        BoardWinKill();
+
+        choice = BoardWinChoiceGet();
+
+        if (choice == 0) {
+            BoardWinCreate(1, MAKE_MESSID(59, 1), BoardWinPortraitGetStar());
+            BoardWinAttrSet(0x10);
+
+            BoardWinWait();
+            BoardWinKill();
+            break;
+        } else if (choice == 1) {
+            BoardWinCreate(1, MAKE_MESSID(59, 2), BoardWinPortraitGetStar());
+            BoardWinAttrSet(0x10);
+
+            BoardWinWait();
+            BoardWinKill();
+            return;
+        } else if (choice == 2) {
+            BoardViewMapExec(player_curr);
         }
-        if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 65.0f) && (var_r30 == 2)) {
-            var_r30++;
-            HuAudFXPlay(0x481);
-        }
+    }
+
+    target_space = SPACES[(special_space_index + 1) % ARRAY_COUNT(SPACES)];
+
+    for (i = 0; i < 256; i += 256 / TELEPORT_TIME) {
+        BoardModelAlphaSet(boardPlayerMdl[player_curr], 255 - i);
         HuPrcVSleep();
-        var_r31++;
-    }
-    BoardCameraMoveSet(0);
-    GWPlayer[lbl_1_bss_68].space_curr = temp_r26;
-    var_r27 = BoardSpaceLinkTargetListGet(0, temp_r26, sp14);
-
-    for (var_r31 = 0; (s32)var_r31 < var_r27;) {
-        var_r28 = BoardSpaceGet(0, sp14[var_r31]);
-        if ((var_r28->flag & 0x80) == 0) {
-            var_r31++;
-            continue;
-        }
-        break;
-    }
-    BoardPlayerMoveBetween(lbl_1_bss_68, temp_r26, sp14[var_r31]);
-    GWPlayer[lbl_1_bss_68].space_curr = sp14[var_r31];
-    BoardPlayerIdleSet(lbl_1_bss_68);
-    HuPrcSleep(8);
-    if (arg0 >= 4) {
-        BoardStatusShowSetAll(1);
-    }
-    BoardModelKill(lbl_1_bss_64);
-
-    for (var_r31 = 0; var_r31 < 2; var_r31++) {
-        BoardPlayerMotionKill(lbl_1_bss_68, lbl_1_bss_72[var_r31]);
     }
 
-    fn_1_6670();
+    BoardModelAlphaSet(boardPlayerMdl[player_curr], 0);
+    HuPrcVSleep();
 
-    for (var_r31 = 0; var_r31 < 3; var_r31++) {
-        BoardModelKill(lbl_1_bss_6C[var_r31]);
+    BoardPlayerMoveBetween(player_curr, GWPlayer[player_curr].space_curr, target_space);
+    BoardPlayerIdleSet(player_curr);
+
+    GWPlayer[player_curr].space_curr = target_space;
+
+    for (i = 255; i >= 0; i -= 256 / TELEPORT_TIME) {
+        BoardModelAlphaSet(boardPlayerMdl[player_curr], 255 - i);
+        HuPrcVSleep();
     }
+
+    BoardModelAlphaSet(boardPlayerMdl[player_curr], 255);
+    HuPrcVSleep();
+
+    for (i = 0; i < 30; i++) {
+        HuPrcVSleep();
+    }
+
+//     for (i = 0; i < 2; i++) {
+//         lbl_1_bss_72[i] = BoardPlayerMotionCreate(player_curr, lbl_1_data_2EC[i] | lbl_1_data_124[GWPlayer[player_curr].character]);
+//     }
+
+//     for (i = 0; i < 3; i++) {
+//         lbl_1_bss_6C[i] = BoardModelCreate(DATA_MAKE_NUM(DATADIR_BOARD, 0x0A), NULL, 1);
+//         BoardModelAttrSet(lbl_1_bss_6C[i], 0x40000001);
+//         BoardModelVisibilitySet(lbl_1_bss_6C[i], 0);
+//     }
+//     fn_1_65E8();
+//     var_r27 = BoardSpaceLinkFlagSearch(0, GWPlayer[player_curr].space_curr, 0x02000000);
+//     BoardPlayerMoveBetween(player_curr, GWPlayer[player_curr].space_curr, var_r27);
+//     var_r28 = BoardSpaceGet(0, var_r27);
+
+//     i = 0;
+//     while (i < var_r28->link_cnt) {
+//         var_r25 = BoardSpaceGet(0, var_r28->link[i]);
+//         if ((var_r25->flag & 0x02000000) == 0) {
+//             i++;
+//             continue;
+//         }
+//         break;
+//     }
+//     space_dest_idx = var_r28->link[i];
+//     BoardPlayerMotBlendSet(player_curr, lbl_1_data_25C[arg0].y - 180.0f, 5);
+
+//     while (BoardPlayerMotBlendCheck(player_curr) == 0) {
+//         HuPrcVSleep();
+//     }
+//     BoardPlayerIdleSet(player_curr);
+//     HuPrcSleep(8);
+//     lbl_1_bss_64 = BoardModelCreate(DATA_MAKE_NUM(DATADIR_W30, 0x26), lbl_1_data_244, 0);
+//     Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), lbl_1_data_22C[arg0], &sp40);
+//     VECAdd(&sp40, &lbl_1_data_2A4[arg0], &sp40);
+//     BoardModelMotionStart(lbl_1_bss_64, 4, 0);
+//     sp40.y = -50.0f;
+//     BoardModelPosSetV(lbl_1_bss_64, &sp40);
+//     BoardModelRotSetV(lbl_1_bss_64, &lbl_1_data_25C[arg0]);
+//     fn_1_66C0(0, &sp40);
+
+//     var_r30 = 0;
+//     while (BoardModelMotionTimeGet(lbl_1_bss_64) < BoardModelMotionMaxTimeGet(lbl_1_bss_64)) {
+//         if (BoardModelMotionTimeGet(lbl_1_bss_64) > 50.0f && var_r30 == 0) {
+//             var_r30++;
+//             HuAudFXPlay(0x47D);
+//             HuAudFXPlay(0x48E);
+//         }
+//         if (BoardModelMotionTimeGet(lbl_1_bss_64) > 70.0f && var_r30 == 1) {
+//             var_r30++;
+//             HuAudFXPlay(0x47E);
+//         }
+//         if (BoardModelMotionTimeGet(lbl_1_bss_64) > 105.0f && var_r30 == 2) {
+//             var_r30++;
+//             HuAudFXPlay(0x481);
+//         }
+//         HuPrcVSleep();
+//     }
+//     BoardModelMotionStart(lbl_1_bss_64, 1, 0x40000001);
+//     temp_r24 = fn_1_66C0(2, &sp40);
+//     BoardCameraViewSet(2);
+//     BoardCameraMotionWait();
+//     HuAudFXPlay(0x480);
+//     BoardWinCreate(2, MAKE_MESSID(39, 7), 0xA);
+//     BoardWinWait();
+//     BoardWinKill();
+//     if (arg0 >= 4) {
+//         HuPrcChildCreate(fn_1_3F74, 0x2001, 0x800, 0, boardMainProc);
+//     }
+//     if ((arg0 & 1) != 0) {
+//         var_r27 = arg0 - 1;
+//     }
+//     else {
+//         var_r27 = arg0 + 1;
+//     }
+//     Hu3DModelObjPosGet(BoardModelIDGet(lbl_1_data_118), lbl_1_data_22C[var_r27], &sp34);
+//     temp_f25 = atan2d(sp34.x - sp40.x, sp34.z - sp40.z);
+//     BoardModelMotionShiftSet(lbl_1_bss_64, 2, 0.0f, 10.0f, HU3D_MOTATTR_LOOP);
+
+//     while (fn_1_1208(lbl_1_bss_64, temp_f25, 10.0f) == 0) {
+//         HuPrcVSleep();
+//     }
+
+//     BoardPlayerPosGet(player_curr, &sp28);
+//     var_f27 = sqrtf(((sp40.x - sp28.x) * (sp40.x - sp28.x)) + ((sp40.z - sp28.z) * (sp40.z - sp28.z)));
+//     VECSubtract(&sp40, &sp28, &sp1C);
+//     VECNormalize(&sp1C, &sp1C);
+//     VECScale(&sp1C, &sp1C, var_f27 / 50.0f);
+//     BoardPlayerMotionStart(player_curr, 4, 0);
+//     var_f26 = 0.0f;
+//     temp_f22 = 15.0f;
+
+// loop_37:
+//     sp1C.y = temp_f22 - (0.075f * (0.25f * (var_f26 * var_f26)));
+//     var_f26++;
+//     VECAdd(&sp28, &sp1C, &sp28);
+//     var_f27 = sqrtf(((sp40.x - sp28.x) * (sp40.x - sp28.x)) + ((sp40.z - sp28.z) * (sp40.z - sp28.z)));
+//     if (var_f27 < 5.0f) {
+//         sp1C.x = sp1C.z = 0.0f;
+//         sp28.x = sp40.x;
+//         sp28.z = sp40.z;
+//     }
+
+//     if (sp28.y <= 20.0f + sp40.y) {
+//         sp28.y = 20.0f + sp40.y;
+//     }
+//     else {
+//         BoardPlayerPosSetV(player_curr, &sp28);
+//         HuPrcVSleep();
+//         goto loop_37;
+//     }
+//     BoardPlayerPosSetV(player_curr, &sp28);
+//     BoardPlayerMotionStart(player_curr, lbl_1_bss_72[0], 0);
+
+//     while (fn_1_1208(BoardPlayerModelGet(player_curr), temp_f25, 10.0f) == 0) {
+//         HuPrcVSleep();
+//     }
+
+//     while (BoardPlayerMotionEndCheck(player_curr) == 0) {
+//         HuPrcVSleep();
+//     }
+
+//     BoardPlayerMotionStart(player_curr, lbl_1_bss_72[1], 0x40000001);
+//     HuPrcSleep(0x12);
+//     temp_r24->work[1] = 1;
+//     if (arg0 < 4) {
+//         fn_1_4EB4(arg0, space_dest_idx, &sp34);
+//     }
+//     else {
+//         fn_1_5794(arg0, space_dest_idx, &sp34);
+//     }
+//     BoardModelPosGet(lbl_1_bss_64, &sp40);
+//     BoardPlayerPosGet(player_curr, &sp28);
+//     var_f27 = atan2d(sp40.x - sp28.x, sp40.z - sp28.z);
+//     BoardPlayerMotBlendSet(player_curr, var_f27, 0xF);
+
+//     while (BoardPlayerMotBlendCheck(player_curr) == 0) {
+//         HuPrcVSleep();
+//     }
+
+//     fn_1_66C0(1, &sp40);
+//     BoardModelMotionShiftSet(lbl_1_bss_64, 5, 0.0f, 5.0f, HU3D_MOTATTR_NONE);
+//     var_r30 = 0;
+//     i = 0;
+
+//     while (i < 0x5AU) {
+//         if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 15.0f) && (var_r30 == 0)) {
+//             var_r30++;
+//             HuAudFXPlay(0x47D);
+//             if (arg0 >= 4) {
+//                 BoardAudSeqFadeOut(1, 0x3E8);
+//                 HuPrcChildCreate(fn_1_3FD8, 0x2001, 0x800, 0, boardMainProc);
+//             }
+//         }
+//         if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 30.0f) && (var_r30 == 1)) {
+//             var_r30++;
+//             HuAudFXPlay(0x47E);
+//         }
+//         if ((BoardModelMotionTimeGet(lbl_1_bss_64) > 65.0f) && (var_r30 == 2)) {
+//             var_r30++;
+//             HuAudFXPlay(0x481);
+//         }
+//         HuPrcVSleep();
+//         i++;
+//     }
+//     BoardCameraMoveSet(0);
+//     GWPlayer[player_curr].space_curr = space_dest_idx;
+//     var_r27 = BoardSpaceLinkTargetListGet(0, space_dest_idx, sp14);
+
+//     for (i = 0; (s32)i < var_r27;) {
+//         var_r28 = BoardSpaceGet(0, sp14[i]);
+//         if ((var_r28->flag & 0x80) == 0) {
+//             i++;
+//             continue;
+//         }
+//         break;
+//     }
+//     BoardPlayerMoveBetween(player_curr, space_dest_idx, sp14[i]);
+//     GWPlayer[player_curr].space_curr = sp14[i];
+//     BoardPlayerIdleSet(player_curr);
+//     HuPrcSleep(8);
+//     if (arg0 >= 4) {
+//         BoardStatusShowSetAll(1);
+//     }
+//     BoardModelKill(lbl_1_bss_64);
+
+//     for (i = 0; i < 2; i++) {
+//         BoardPlayerMotionKill(player_curr, lbl_1_bss_72[i]);
+//     }
+
+//     fn_1_6670();
+
+//     for (i = 0; i < 3; i++) {
+//         BoardModelKill(lbl_1_bss_6C[i]);
+//     }
 }
 
 void fn_1_4EB4(s32 arg1, s32 arg2, Vec *arg3)
@@ -336,7 +426,7 @@ void fn_1_4EB4(s32 arg1, s32 arg2, Vec *arg3)
             BoardModelPosSetV(lbl_1_bss_64, &sp3C);
             sp30 = sp3C;
             sp30.y += 20.0f;
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp30);
+            BoardPlayerPosSetV(player_curr, &sp30);
             break;
         }
         else {
@@ -344,29 +434,29 @@ void fn_1_4EB4(s32 arg1, s32 arg2, Vec *arg3)
             BoardModelPosSetV(lbl_1_bss_64, &sp3C);
             sp30 = sp3C;
             sp30.y += 20.0f;
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp30);
+            BoardPlayerPosSetV(player_curr, &sp30);
             HuPrcVSleep();
         }
     }
     HuAudFXStop(temp_r28);
     temp_r30->work[1] = 1;
     temp_r29->work[1] = 1;
-    BoardPlayerIdleSet(lbl_1_bss_68);
+    BoardPlayerIdleSet(player_curr);
     HuPrcSleep(8);
     BoardSpacePosGet(0, arg2, &sp3C);
     var_f28 = atan2d(sp3C.x - sp30.x, sp3C.z - sp30.z);
-    BoardPlayerMotBlendSet(lbl_1_bss_68, var_f28, 0xF);
+    BoardPlayerMotBlendSet(player_curr, var_f28, 0xF);
 
-    while (BoardPlayerMotBlendCheck(lbl_1_bss_68) == 0) {
+    while (BoardPlayerMotBlendCheck(player_curr) == 0) {
         HuPrcVSleep();
     }
 
-    BoardPlayerPosGet(lbl_1_bss_68, &sp30);
+    BoardPlayerPosGet(player_curr, &sp30);
     var_f28 = sqrtf(((sp3C.x - sp30.x) * (sp3C.x - sp30.x)) + ((sp3C.z - sp30.z) * (sp3C.z - sp30.z)));
     VECSubtract(&sp3C, &sp30, &sp24);
     VECNormalize(&sp24, &sp24);
     VECScale(&sp24, &sp24, var_f28 / 45.0f);
-    BoardPlayerMotionStart(lbl_1_bss_68, 4, 0);
+    BoardPlayerMotionStart(player_curr, 4, 0);
 
     var_f24 = 0.0f;
     temp_f19 = 15.0f;
@@ -385,11 +475,11 @@ void fn_1_4EB4(s32 arg1, s32 arg2, Vec *arg3)
             sp30.y = sp3C.y;
         }
         else {
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp30);
+            BoardPlayerPosSetV(player_curr, &sp30);
             HuPrcVSleep();
             continue;
         }
-        BoardPlayerPosSetV(lbl_1_bss_68, &sp30);
+        BoardPlayerPosSetV(player_curr, &sp30);
         break;
     }
 }
@@ -444,7 +534,7 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
     BoardModelPosGet(lbl_1_bss_64, &sp58);
     temp_r23 = HuPrcChildCreate(fn_1_5648, 0x2001, 0x800, 0, boardMainProc);
     BoardCameraMoveSet(0);
-    BoardCameraTargetPlayerSet(lbl_1_bss_68);
+    BoardCameraTargetPlayerSet(player_curr);
     BoardCameraRotSet(-15.0f, 180.0f + BoardModelRotYGet(lbl_1_bss_64));
     BoardCameraZoomSet(1400.0f);
     BoardStatusShowSetAll(0);
@@ -463,7 +553,7 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
     var_f28 = 0.0f;
     sp64 = sp58;
     BoardModelRotGet(lbl_1_bss_64, &sp34);
-    BoardPlayerRotGet(lbl_1_bss_68, &sp28);
+    BoardPlayerRotGet(player_curr, &sp28);
     BoardCameraTargetModelSet(-1);
     var_r30 = 0;
     var_r28 = HuAudFXPlay(0x47F);
@@ -481,7 +571,7 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
             BoardModelPosSetV(lbl_1_bss_64, &sp58);
             sp4C = sp58;
             sp4C.y += 20.0f;
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp4C);
+            BoardPlayerPosSetV(player_curr, &sp4C);
             break;
         }
         else {
@@ -502,7 +592,7 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
                 else if (var_r30 == 1 && var_f28 < -180.0f) {
                     HuAudFXStop(var_r28);
                     HuAudFXPlay(0x47D);
-                    PlayerFXPlay(lbl_1_bss_68, 0x125);
+                    PlayerFXPlay(player_curr, 0x125);
                     fn_1_66C0(3, &sp58);
                     var_r30++;
                 }
@@ -525,10 +615,10 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
             BoardModelPosSetV(lbl_1_bss_64, &sp58);
             sp28.x = sp34.x = 45.0 * -sind(var_f28);
             BoardModelRotSetV(lbl_1_bss_64, &sp34);
-            BoardPlayerRotSetV(lbl_1_bss_68, &sp28);
+            BoardPlayerRotSetV(player_curr, &sp28);
             sp4C = sp58;
             sp4C.y += 20.0f;
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp4C);
+            BoardPlayerPosSetV(player_curr, &sp4C);
             fn_1_64BC();
             BoardCameraTargetSet(sp58.x, -50.0f, sp58.z);
             HuPrcVSleep();
@@ -538,22 +628,22 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
     var_r26->work[1] = 1;
     var_r24->work[1] = 1;
     BoardCameraMoveSet(1);
-    BoardCameraTargetPlayerSet(lbl_1_bss_68);
-    BoardPlayerIdleSet(lbl_1_bss_68);
+    BoardCameraTargetPlayerSet(player_curr);
+    BoardPlayerIdleSet(player_curr);
     HuPrcSleep(8);
     BoardSpacePosGet(0, arg1, &sp58);
     var_f27 = atan2d(sp58.x - sp4C.x, sp58.z - sp4C.z);
-    BoardPlayerMotBlendSet(lbl_1_bss_68, var_f27, 0xF);
+    BoardPlayerMotBlendSet(player_curr, var_f27, 0xF);
 
-    while (BoardPlayerMotBlendCheck(lbl_1_bss_68) == 0) {
+    while (BoardPlayerMotBlendCheck(player_curr) == 0) {
         HuPrcVSleep();
     }
-    BoardPlayerPosGet(lbl_1_bss_68, &sp4C);
+    BoardPlayerPosGet(player_curr, &sp4C);
     var_f27 = sqrtf(((sp58.x - sp4C.x) * (sp58.x - sp4C.x)) + ((sp58.z - sp4C.z) * (sp58.z - sp4C.z)));
     VECSubtract(&sp58, &sp4C, &sp40);
     VECNormalize(&sp40, &sp40);
     VECScale(&sp40, &sp40, var_f27 / 45.0f);
-    BoardPlayerMotionStart(lbl_1_bss_68, 4, 0);
+    BoardPlayerMotionStart(player_curr, 4, 0);
     var_f23 = 0.0f;
     temp_f18 = 15.0f;
     while (1) {
@@ -571,11 +661,11 @@ void fn_1_5794(s32 arg0, s32 arg1, Vec *arg2)
             break;
         }
         else {
-            BoardPlayerPosSetV(lbl_1_bss_68, &sp4C);
+            BoardPlayerPosSetV(player_curr, &sp4C);
             HuPrcVSleep();
         }
     }
-    BoardPlayerPosSetV(lbl_1_bss_68, &sp4C);
+    BoardPlayerPosSetV(player_curr, &sp4C);
     HuPrcKill(temp_r23);
 }
 
@@ -621,7 +711,7 @@ void fn_1_64BC(void)
     s32 var_r31;
     f32 var_f31;
 
-    BoardPlayerPosGet(lbl_1_bss_68, &sp20);
+    BoardPlayerPosGet(player_curr, &sp20);
     for (var_r31 = 0; var_r31 < 3; var_r31++) {
         if (BoardModelVisibilityGet(lbl_1_bss_6C[var_r31]) != 0) {
             BoardModelPosGet(lbl_1_bss_6C[var_r31], &sp14);
@@ -630,9 +720,9 @@ void fn_1_64BC(void)
             if (var_f31 < 60.0f) {
                 CharEffectCoinGlowCreate(1, &sp14);
                 BoardModelVisibilitySet(lbl_1_bss_6C[var_r31], 0);
-                BoardPlayerCoinsAdd(lbl_1_bss_68, 1);
+                BoardPlayerCoinsAdd(player_curr, 1);
                 HuAudFXPlay(7);
-                omVibrate(lbl_1_bss_68, 0xC, 6, 6);
+                omVibrate(player_curr, 0xC, 6, 6);
             }
         }
     }
