@@ -121,6 +121,19 @@ static s32 getStartMes(u32 board, u32 idx) {
     }
 }
 
+// Extra
+static f32 newStartZoom[] = {
+    7000.0f
+};
+
+static f32 getStartZoom(u32 board) {
+    if (board < BOARD_ID_MAIN30) {
+        return 14000.0f;
+    } else {
+        return newStartZoom[board - BOARD_ID_MAIN30];
+    }
+}
+
 void BoardStartExec(void) {
     startProc = HuPrcChildCreate(ExecStart, 0x2007, 0x3800, 0, boardMainProc);
     HuPrcDestructorSet2(startProc, DestroyStart);
@@ -291,7 +304,7 @@ static void FocusStart(void) {
     float zoom;
     u32 i;
 
-    for (zoom = 14000.0f; zoom >= 2000.0f; zoom -= 50.0f) {
+    for (zoom = getStartZoom(GWBoardGet()); zoom >= 2000.0f; zoom -= 50.0f) {
         BoardCameraZoomSet(zoom);
         HuPrcVSleep();
     }
@@ -852,7 +865,7 @@ static void InitCamera(void) {
         rotTarget.y = 0.0f;
         rotTarget.z = 0.0f;
         BoardCameraMoveSet(0);
-        BoardCameraMotionStartEx(camFocus, &rotTarget, &offset, 14000.0f, -1.0f, 1);
+        BoardCameraMotionStartEx(camFocus, &rotTarget, &offset, getStartZoom(GWBoardGet()), -1.0f, 1);
         BoardCameraMotionWait();
         BoardCameraMoveSet(1);
     }
