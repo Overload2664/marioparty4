@@ -1562,41 +1562,46 @@ static s32 ExecJunction(s32 player_idx, s16 *next_space)
             if ((BoardSpaceFlagGet(0, var_r22->link[i]) & 0x20000000) != 0) {
                 BoardPlayerIdleSet(player_idx);
                 key_slot_idx = BoardPlayerItemFind(player_idx, BOARD_ITEM_SKELETON_KEY);
+                
                 if (key_slot_idx != -1 && player_size != 1) {
-                    BoardWinCreateChoice(4, 3604604, 19, 0);
-                    BoardWinAttrSet(0x10);
-
-                    if (GWPlayer[player_idx].com) {
-                        BoardComKeySetUp();
-                    }
-
-                    BoardWinWait();
-                    BoardWinKill();
-
-                    key_option = BoardWinChoiceGet();
-                    if (key_option == 0) {
-                        openGateKey = 1;
-                        player_size = 1;
-                        GWPlayer[player_idx].ex_state.items_used++;
-                        GWPlayer[player_idx].ex_state.items_used = MIN(GWPlayer[player_idx].ex_state.items_used, 999);
-                        GWPlayer[player_idx].ex_state.keys_used++;
-                        GWPlayer[player_idx].ex_state.keys_used = MIN(GWPlayer[player_idx].ex_state.keys_used, 999);
-
-                        BoardWinCreate(4, 3604605, 19);
+                    while (TRUE) {
+                        BoardWinCreateChoice(4, 3604604, 19, 0);
                         BoardWinAttrSet(0x10);
 
-                        if (!GWPlayer[player_idx].com) {
-                            BoardWinKeyWait();
+                        if (GWPlayer[player_idx].com) {
+                            BoardComKeySetUp();
                         }
+
                         BoardWinWait();
                         BoardWinKill();
 
-                        BoardPlayerItemRemove(player_idx, key_slot_idx);
-                    } else if (key_option == 1) {
-                        openGateKey = 0;
-                    } else {
-                        // TODO(me): Implement view map
-                        openGateKey = 0;
+                        key_option = BoardWinChoiceGet();
+                        if (key_option == 0) {
+                            openGateKey = 1;
+                            player_size = 1;
+                            GWPlayer[player_idx].ex_state.items_used++;
+                            GWPlayer[player_idx].ex_state.items_used = MIN(GWPlayer[player_idx].ex_state.items_used, 999);
+                            GWPlayer[player_idx].ex_state.keys_used++;
+                            GWPlayer[player_idx].ex_state.keys_used = MIN(GWPlayer[player_idx].ex_state.keys_used, 999);
+
+                            BoardWinCreate(4, 3604605, 19);
+                            BoardWinAttrSet(0x10);
+
+                            if (!GWPlayer[player_idx].com) {
+                                BoardWinKeyWait();
+                            }
+                            BoardWinWait();
+                            BoardWinKill();
+
+                            BoardPlayerItemRemove(player_idx, key_slot_idx);
+                            break;
+                        } else if (key_option == 1) {
+                            openGateKey = 0;
+                            break;
+                        } else {
+                            BoardViewMapExec(player_idx);
+                            openGateKey = 0;
+                        }
                     }
                 }
             }
