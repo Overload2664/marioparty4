@@ -220,6 +220,10 @@ typedef struct extra_game_config {
         s32 shop_price[BOARD_ITEMS_END];
     } item_config;
 
+    struct ChaosOptions {
+        u8 change_spaces;
+    } chaos_options;
+
     struct DebugOptions {
         u8 roll_whatever;
         u8 roll_whatever_uncapped;

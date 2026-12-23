@@ -1978,6 +1978,10 @@ static ExtSetEntry ext_minigame_entries[] = {
     { "COIN GAME 4th GETS", EXTSET_KIND_NUM, 0, 99, 0 },
 };
 
+static ExtSetEntry ext_chaos_entries[] = {
+    { "ALTER SPACE EACH TURN", EXTSET_KIND_ONOFF, 0, 0, 0 },
+};
+
 static ExtSetEntry ext_debug_entries[] = {
     { "ROLL WHATEVER", EXTSET_KIND_ONOFF, 0, 0, 0 },
     { "ROLL UNCAPPED", EXTSET_KIND_ONOFF, 0, 0, 0 },
@@ -2010,6 +2014,7 @@ static ExtSetTopic ext_topics[] = {
     { "SHOP ITEMS PROBS", ext_shop_probs, EXTSET_COUNT(ext_shop_probs) },
     { "SPACE ITEMS PROBS", ext_space_probs, EXTSET_COUNT(ext_space_probs) },
     { "SHOP ITEMS PRICE", ext_shop_price, EXTSET_COUNT(ext_shop_price) },
+    { "CHAOS RULES", ext_chaos_entries, EXTSET_COUNT(ext_chaos_entries) },
     { "DEBUG OPTIONS", ext_debug_entries, EXTSET_COUNT(ext_debug_entries) }
 };
 
@@ -3016,6 +3021,14 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
             ExGameCfg.item_config.shop_price[i] = getEntryValueTopic("SHOP ITEMS PRICE", ITEM_BANK_NAMES[i]);
         }
         sprintf(buffer, "Item space probabilities set\n");
+        OSReport(buffer);
+    }
+    {
+        // Extra
+        // Chaos Rules
+        ExGameCfg.chaos_options.change_spaces = getEntryValue("ALTER SPACE EACH TURN");
+        sprintf(buffer, "Extra Game Config: Change Spaces set to %d\n",
+            ExGameCfg.chaos_options.change_spaces);
         OSReport(buffer);
     }
     {

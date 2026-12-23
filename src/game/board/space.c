@@ -34,6 +34,7 @@ extern void BoardBlockHouseExec(s32 player, s32 space); // wrong
 // Extra
 static void BoardSpaceCreateCycle(void);
 static s32 BoardSpaceStarGetNextCyclic(void);
+static void handleSpaceIncrement(void);
 
 static BoardSpace spaceData[2][MAX_SPACES];
 s16 boardSpaceStarTbl[MAX_STARS];
@@ -1069,6 +1070,9 @@ void BoardSpaceBlockPosSet(void)
 {
     BoardSpace *space;
     s32 block_pos;
+    // Extra: Set a limit so it doesn't accidently get softlocked
+    const s32 MAX_ITERATIONS = 1000;
+    s32 i = 0;
 begin:
     if (boardTutorialBlockF) {
         GWSystem.block_pos = boardTutorialBlockPos;
@@ -1079,7 +1083,13 @@ begin:
         goto begin;
     }
     space = BoardSpaceGet(0, block_pos);
-    if (space->type != 1) {
+    if (space->type != BLUE_SPACE) {
+        // Extra
+        if (i >= MAX_ITERATIONS) {
+            return;
+        }
+        i++;
+
         goto begin;
     }
     GWSystem.block_pos = block_pos;
@@ -1167,6 +1177,10 @@ void BoardSpaceInit(s32 data_num)
         GXInitTexObjLOD(&spaceTex, GX_LINEAR, GX_LINEAR, 0, 0, 0, GX_FALSE, GX_FALSE, GX_ANISO_1);
     }
     BoardSpaceRead(0, data_num);
+
+    // Extra
+    handleSpaceIncrement();
+
     spaceDrawMdl = Hu3DHookFuncCreate(DrawSpaces);
     if (!BoardStartCheck() && !_CheckFlag(FLAG_ID_MAKE(1, 1))) {
         BoardSpaceBlockPosSet();
@@ -1353,4 +1367,41 @@ static s32 BoardSpaceStarGetNextCyclic(void) {
     ExGameCfg.board_config.cur_star_idx = ExGameCfg.board_config.cur_star_idx % star_count;
 
     return result;
+}
+
+static void handleSpaceIncrement(void) {
+    s32 i;
+
+    if (!ExGameCfg.chaos_options.change_spaces || !_CheckFlag(FLAG_ID_MAKE(1, 1))) {
+        // !_CheckFlag(FLAG_ID_MAKE(1, 1)) checks if we just started the board as far as I know
+        return;
+    }
+
+    for (i = 1; i < BoardSpaceCountGet(0) + 1; i++) {
+        BoardSpace *space = BoardSpaceGet(0, i);
+
+        if (space->type != 0 && space->type != STAR_SPACE) {
+            // the valid values are 1-7, 9 so to ease the calculations we make it 1-8 
+            if (space->type == WARP_SPACE) {
+                space->type = 8;
+            }
+
+            // GWSystem.turn instead of GWSystem.turn - 1 in the beginning of the turn
+            // because the turn increments after reading the spaces, the flag FLAG_ID_MAKE(1, 2)
+            // checks if the turn has just started I thnk
+            if (_CheckFlag(FLAG_ID_MAKE(1, 2))) {
+                space->type += GWSystem.turn;
+            } else {
+                space->type += GWSystem.turn - 1;
+            }
+            
+            space->type = ((space->type - 1) % 8) + 1;
+            if (space->type == 8) {
+                space->type = WARP_SPACE;
+            } else if (space->type == 0) {
+                // Shouldn't happen but just in case
+                space->type = 1;
+            }
+        }
+    }
 }
