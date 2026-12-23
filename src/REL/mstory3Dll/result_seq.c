@@ -2391,6 +2391,12 @@ void determineBonusStarWinners(s32 bonus_star_type) {
             case BONUS_STAR_KEY:
                 counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].ex_state.keys_used;
                 break;
+            case BONUS_STAR_MINI:
+                counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].ex_state.mini_count;
+                break;
+            case BONUS_STAR_MEGA:
+                counts[i] = GWPlayer[lbl_1_bss_1580.players[i].ranking_stats.unk00].ex_state.mega_count;
+                break;
         }
     }
 
