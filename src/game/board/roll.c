@@ -1062,6 +1062,7 @@ static s32 chooseRoll(void) {
         HuWinMesSet(win, MAKE_MESSID_PTR(buffer));
 
         if (HuPadDStkRep[pad] & PAD_BUTTON_RIGHT) {
+            HuAudFXPlay(0);
             if (dice_value < maxExRoll) {
                 dice_value++;
             } else {
@@ -1069,6 +1070,7 @@ static s32 chooseRoll(void) {
             }
         }
         else if (HuPadDStkRep[pad] & PAD_BUTTON_LEFT) {
+            HuAudFXPlay(0);
             if (dice_value > minExRoll) {
                 dice_value--;
             } else {
