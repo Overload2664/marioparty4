@@ -104,7 +104,9 @@ void BoardCreate(void)
     }
     fn_1_92C();
     fn_1_13D4();
-    // fn_1_2B40(); // Makes the water effect
+    if (ExGameCfg.board_specific_config.water_effect) {
+        fn_1_2B40(); // Makes the water effect
+    }
     BoardSpaceWalkEventFuncSet(&WalkEvent);
     BoardSpaceWalkMiniEventFuncSet(&WalkMiniEvent);
     BoardSpaceLandEventFuncSet(&LandEvent);

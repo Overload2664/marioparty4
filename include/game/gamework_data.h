@@ -188,6 +188,7 @@ typedef struct extra_game_config {
 
     struct BoardSpecificConfig {
         s32 cup_change_price;
+        u8 water_effect;
     } board_specific_config;
 
     struct MGConfig {

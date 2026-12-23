@@ -1992,6 +1992,10 @@ static ExtSetEntry ext_specific_board0_entries[] = {
     { "CUP DIR CHANGE PRICE", EXTSET_KIND_NUM, 0, 1000, 10 },
 };
 
+static ExtSetEntry ext_specific_board30_entries[] = {
+    { "WATER EFFECT", EXTSET_KIND_ONOFF, 0, 0, 0 },
+};
+
 static ExtSetEntry ext_bonus_stars[ARRAY_COUNT(EX_BONUS_STAR_NAMES)];
 static ExtSetEntry ext_shop_price[BOARD_ITEMS_END];
 static ExtSetEntry ext_shop_probs[BOARD_ITEMS_END];
@@ -2102,11 +2106,19 @@ void preprocessBonusStars(void) {
 void preprocessSpecificBoard(void) {
     ExtSetTopic mapTopic;
     s32 map = gameConfigs[2];
+    if (realBoard != -1) {
+        map = realBoard;
+    }
+    
     // TODO(me): Add more maps
     switch (map) {
         case 0:
             ext_topics[1].entries = ext_specific_board0_entries;
             ext_topics[1].count = EXTSET_COUNT(ext_specific_board0_entries);
+            break;
+        case 30:
+            ext_topics[1].entries = ext_specific_board30_entries;
+            ext_topics[1].count = EXTSET_COUNT(ext_specific_board30_entries);
             break;
         default:
             break;
@@ -2856,10 +2868,20 @@ void openPartyMenu(OMOBJ *obj, MentBoardMenuConfig *handler_holder)
         // Extra
         // Board Specific Settings
         s32 map = gameConfigs[2];
-        if (map == 0) {
-            ExGameCfg.board_specific_config.cup_change_price = getEntryValue("CUP DIR CHANGE PRICE");
-            sprintf(buffer, "Extra Game Config: Cup Change Price set to %d\n", ExGameCfg.board_specific_config.cup_change_price);
-            OSReport(buffer);
+        if (realBoard != -1) {
+            map = realBoard;
+        }
+        switch (map) {
+            case 0:
+                ExGameCfg.board_specific_config.cup_change_price = getEntryValue("CUP DIR CHANGE PRICE");
+                sprintf(buffer, "Extra Game Config: Cup Change Price set to %d\n", ExGameCfg.board_specific_config.cup_change_price);
+                OSReport(buffer);
+                break;
+            case 30:
+                ExGameCfg.board_specific_config.water_effect = getEntryValue("WATER EFFECT");
+                sprintf(buffer, "Extra Game Config: Water Effect set to %d\n", ExGameCfg.board_specific_config.water_effect);
+                OSReport(buffer);
+                break;
         }
     }
     {
