@@ -158,7 +158,7 @@ static s32 lbl_1_bss_C;
 static u8 lbl_1_bss_6_unused[6];
 static s16 lbl_1_bss_4;
 static s16 lbl_1_bss_2;
-static s16 lbl_1_bss_0;
+static s16 current_page;
 
 static s16 lbl_1_data_0 = -1;
 static Vec lbl_1_data_4 = { 0.0f, 4000.0f, 4000.0f };
@@ -172,6 +172,7 @@ static u8 lbl_1_data_38_unused[0xC] = { 0 };
 // Extra
 static s32 score[ARRAY_COUNT(GWPlayer)];
 static s32 rank;
+static s16 last_dead_page;
 
 void ObjectSetup(void)
 {
@@ -187,6 +188,7 @@ void ObjectSetup(void)
         score[i] = 0;
     }
     rank = 0;
+    last_dead_page = -1;
 
     OSReport("******* M403ObjectSetup *********\n");
     Hu3DLighInit();
@@ -377,8 +379,8 @@ static void fn_1_82C(OMOBJ *arg0)
                 var_r29++;
             }
             if (lbl_1_bss_2 != 0) {
-                espBankSet(lbl_1_bss_1C[0], lbl_1_bss_0 / 10);
-                espBankSet(lbl_1_bss_1C[1], lbl_1_bss_0 % 10);
+                espBankSet(lbl_1_bss_1C[0], current_page / 10);
+                espBankSet(lbl_1_bss_1C[1], current_page % 10);
             }
             if (var_r29 != 0) {
                 lbl_1_bss_30++;
@@ -414,8 +416,8 @@ static void fn_1_82C(OMOBJ *arg0)
                     lbl_1_bss_28 = (REFRESH_RATE*3.0f)/2;
                     break;
                 }
-                if ((s32)GWMGRecordGet(9) < lbl_1_bss_0 - 1) {
-                    GWMGRecordSet(9, lbl_1_bss_0 - 1);
+                if ((s32)GWMGRecordGet(9) < current_page - 1) {
+                    GWMGRecordSet(9, current_page - 1);
                     lbl_1_bss_30 = 8;
                     break;
                 }
@@ -426,7 +428,7 @@ static void fn_1_82C(OMOBJ *arg0)
             break;
         case 8:
             if (lbl_1_bss_2C == -1) {
-                lbl_1_bss_2C = MGSeqRecordCreate(lbl_1_bss_0 - 1);
+                lbl_1_bss_2C = MGSeqRecordCreate(current_page - 1);
                 break;
             }
             if (MGSeqStatGet(lbl_1_bss_2C) == 0) {
@@ -540,7 +542,7 @@ static void fn_1_1460(OMOBJ *arg0)
             }
             if (lbl_1_bss_C == 0) {
                 lbl_1_bss_C = REFRESH_RATE/2;
-                lbl_1_bss_0++;
+                current_page++;
             }
             lbl_1_bss_C--;
             if (lbl_1_bss_C == 0) {
@@ -830,7 +832,14 @@ static void fn_1_22A4(OMOBJ *arg0)
                 omVibrate(temp_r31->player_idx, 12, 4, 2);
                 HuAudFXPlay(0x523);
                 temp_r31->alive = 0;
+
+                // Extra
+                if (last_dead_page == current_page) {
+                    rank--;
+                }
                 score[temp_r31->player_idx] = rank++;
+                last_dead_page = current_page;
+
                 Hu3DModelShadowReset(temp_r29);
                 Hu3DModelAttrSet(temp_r29, HU3D_ATTR_DISPOFF);
                 lbl_1_data_0--;
