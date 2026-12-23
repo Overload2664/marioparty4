@@ -46,6 +46,7 @@ static const char *ITEM_BANK_NAMES[] = {
     "Plunder" MESS_SMALL_SPACE "Chest",
     "Gaddbrush",
     "Skeleton" MESS_SMALL_SPACE "Key",
+    "Warp" MESS_SMALL_SPACE "Block",
 };
 
 static u32 ITEM_SHOP_PROBS_DEFAULT[BOARD_ITEMS_END] = {
@@ -54,7 +55,7 @@ static u32 ITEM_SHOP_PROBS_DEFAULT[BOARD_ITEMS_END] = {
     10, 4, 5, 5, 20,
     60, 20, 3, 15, 1,
     1, 3, 1, 10, 1,
-    25
+    25, 20
 };
 
 static u32 ITEM_SPACE_PROBS_DEFAULT[BOARD_ITEMS_END] = {
@@ -63,7 +64,7 @@ static u32 ITEM_SPACE_PROBS_DEFAULT[BOARD_ITEMS_END] = {
     10, 4, 5, 5, 20,
     60, 20, 3, 15, 1,
     1, 3, 1, 10, 1,
-    30
+    30, 20
 };
 
 static s32 ITEM_SHOP_PRICE_DEFAULT[BOARD_ITEMS_END] = {
@@ -73,7 +74,7 @@ static s32 ITEM_SHOP_PRICE_DEFAULT[BOARD_ITEMS_END] = {
     30, 30,  5,  5,
     15, 20, 15, 30,
     30, 20, 35, 15,
-    30, 3
+    30, 3, 8
 };
 
 

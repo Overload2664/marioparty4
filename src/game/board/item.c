@@ -1,4 +1,5 @@
 #include "data_num/win.h"
+#include "dolphin/os.h"
 #include "dolphin/types.h"
 #include "game/board/block.h"
 #include "game/board/fortune.h"
@@ -102,6 +103,7 @@ static void ExecItemWackyWatch(void);
 static void ExecItemPlunderChest(void);
 static void ExecItemGaddbrush(void);
 static void ExecItemSkeletonKey(void);
+static void ExecItemWarpBlock(void);
 //
 static void LampParticleUpdate(HU3DMODEL *model, HU3DPARTICLE *particle, Mtx matrix);
 static void GenieParticleUpdate(HU3DMODEL *model, HU3DPARTICLE *particle, Mtx matrix);
@@ -147,13 +149,13 @@ static s32 itemMotTbl[2] = { DATA_MAKE_NUM(DATADIR_BOARD, 117), -1 };
 static void (*itemFuncTbl[])(void) = { ExecItemMini, ExecItemMega, ExecItemMiniSuper, ExecItemMegaSuper, ExecItemHammer, ExecItemPipe, ExecItemSwap,
     ExecItemSpark, ExecItemLight, ExecItemWhistle, ExecItemBowser, ExecItemBooBall, ExecItemGenie, ExecItemBag, ExecItemBowserPhone, ExecItemMushroom,
     ExecItemGoldenMushroom, ExecItemHiddenBlockCard, ExecItemCellularShopper, ExecItemBarterBox, ExecItemSuperWarpPipe, ExecItemChanceCharm, ExecItemWackyWatch,
-    ExecItemPlunderChest, ExecItemGaddbrush, ExecItemSkeletonKey };
+    ExecItemPlunderChest, ExecItemGaddbrush, ExecItemSkeletonKey, ExecItemWarpBlock };
 
 static void (*itemRestoreFuncTbl[])(void)
     = { RestoreItemMini, RestoreItemMega, RestoreItemMiniSuper, RestoreItemMegaSuper, RestoreItemNull, RestoreItemNull, RestoreItemNull,
           RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemBowser, RestoreItemNull, RestoreItemNull, RestoreItemNull, 
           RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull,
-        RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull};
+        RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull, RestoreItemNull};
 // 3D models
 // static s32 itemMdlTbl[] = { DATA_MAKE_NUM(DATADIR_BOARD, 109), DATA_MAKE_NUM(DATADIR_BOARD, 110), DATA_MAKE_NUM(DATADIR_BOARD, 111),
 //     DATA_MAKE_NUM(DATADIR_BOARD, 112), DATA_MAKE_NUM(DATADIR_BOARD, 113), DATA_MAKE_NUM(DATADIR_BOARD, 114), DATA_MAKE_NUM(DATADIR_BOARD, 115),
@@ -782,105 +784,105 @@ static void ExecItemHammer(void)
 
 static void ExecItemPipe(void)
 {
-    Vec spE4[2];
-    Vec spCC[2];
+    Vec player_spaces_pos[2];
+    Vec players_new_pos[2];
     Vec spB4[2];
-    Vec spA8;
-    Vec sp9C;
-    Vec sp90;
+    Vec temp;
+    Vec item_pos;
+    Vec players_new_scale;
     Vec sp84;
     Vec sp78;
     Vec sp6C;
     Vec sp60;
-    s32 sp58[2];
+    s32 players_spaces[2];
     float sp50[2];
     float sp48[2];
-    s16 sp30[2];
-    s16 sp2C[2];
+    s16 item_models[2];
+    s16 players[2];
     float temp_f28;
     float var_f30;
     float var_f29;
-    float var_f31;
+    float target_scale;
     s16 target_player;
-    s16 temp_r28;
+    s16 win;
     s32 temp_r25;
     s32 temp_r29;
     s32 temp_r19;
     s32 temp_r18;
     s16 var_r27;
-    s32 var_r30;
+    s32 j;
     s32 i;
 
     HuAudFXPlay(0x350);
     ItemShowProc(NULL, NULL);
     for (i = 0; i < 2; i++) {
-        sp30[i] = BoardModelCreate(BoardItemModelGet(currItem), NULL, 1);
-        BoardModelLayerSet(sp30[i], 2);
-        sp9C.x = sp9C.z = 2.0f;
-        sp9C.y = 0.0f;
-        BoardModelScaleSetV(sp30[i], &sp9C);
-        BoardModelVisibilitySet(sp30[i], 0);
+        item_models[i] = BoardModelCreate(BoardItemModelGet(currItem), NULL, 1);
+        BoardModelLayerSet(item_models[i], 2);
+        item_pos.x = item_pos.z = 2.0f;
+        item_pos.y = 0.0f;
+        BoardModelScaleSetV(item_models[i], &item_pos);
+        BoardModelVisibilitySet(item_models[i], 0);
     }
     BoardCharWheelInit(currItemRestore, 3);
     BoardCharWheelWait();
     target_player = BoardCharWheelResultGet();
-    sp2C[0] = currItemRestore;
-    sp2C[1] = target_player;
+    players[0] = currItemRestore;
+    players[1] = target_player;
     for (i = 0; i < 2; i++) {
-        sp58[i] = GWPlayer[sp2C[i]].space_curr;
-        BoardSpacePosGet(0, sp58[i], &spE4[i]);
-        BoardModelPosSetV(sp30[i], &spE4[i]);
+        players_spaces[i] = GWPlayer[players[i]].space_curr;
+        BoardSpacePosGet(0, players_spaces[i], &player_spaces_pos[i]);
+        BoardModelPosSetV(item_models[i], &player_spaces_pos[i]);
     }
-    if (sp58[0] == sp58[1]) {
+    if (players_spaces[0] == players_spaces[1]) {
         HuWinMesMaxSizeGet(1, sp48, MAKE_MESSID(18, 18));
-        temp_r28 = HuWinCreate(-10000.0f, -10000.0f, sp48[0], sp48[1], 0);
-        HuWinMesSet(temp_r28, MAKE_MESSID(18, 18));
-        HuWinMesWait(temp_r28);
+        win = HuWinCreate(-10000.0f, -10000.0f, sp48[0], sp48[1], 0);
+        HuWinMesSet(win, MAKE_MESSID(18, 18));
+        HuWinMesWait(win);
         HuPrcSleep(180);
-        HuWinKill(temp_r28);
+        HuWinKill(win);
     }
     else {
-        BoardUiInlineFunc03(sp2C[1]);
+        BoardUiInlineFunc03(players[1]);
         HuAudFXPlay(0x318);
         for (i = 0; i < 2; i++) {
-            BoardModelVisibilitySet(sp30[i], 1);
-            BoardPlayerPosGet(sp2C[i], &spCC[i]);
+            BoardModelVisibilitySet(item_models[i], 1);
+            BoardPlayerPosGet(players[i], &players_new_pos[i]);
         }
         for (i = 0; i < 60; i++) {
-            sp9C.y += 0.033333335f;
-            for (var_r30 = 0; var_r30 < 2; var_r30++) {
-                BoardModelScaleSetV(sp30[var_r30], &sp9C);
-                spCC[var_r30].y += 3.3333333f;
-                BoardPlayerPosSetV(sp2C[var_r30], &spCC[var_r30]);
+            item_pos.y += 0.033333335f;
+            for (j = 0; j < 2; j++) {
+                BoardModelScaleSetV(item_models[j], &item_pos);
+                players_new_pos[j].y += 3.3333333f;
+                BoardPlayerPosSetV(players[j], &players_new_pos[j]);
             }
             HuPrcVSleep();
         }
-        sp9C.y = 2.0f;
+        item_pos.y = 2.0f;
         for (i = 0; i < 2; i++) {
-            BoardModelScaleSetV(sp30[i], &sp9C);
+            BoardModelScaleSetV(item_models[i], &item_pos);
         }
         HuPrcSleep(10);
         HuAudFXPlay(0x35A);
-        omVibrate(sp2C[0], 0xC, 4, 2);
+        omVibrate(players[0], 0xC, 4, 2);
         var_f30 = 5.0f;
-        sp50[0] = spCC[0].y;
-        sp50[1] = spCC[1].y;
-        var_f31 = 1.0f;
+        sp50[0] = players_new_pos[0].y;
+        sp50[1] = players_new_pos[1].y;
+        target_scale = 1.0f;
         while (1) {
             for (i = 0; i < 2; i++) {
-                spCC[i].y -= var_f30;
-                BoardPlayerPosSetV(sp2C[i], &spCC[i]);
-                if (GWPlayer[sp2C[i]].character == 5) {
-                    var_f31 -= 0.05f;
-                    if (var_f31 < 0.65f) {
-                        var_f31 = 0.65f;
+                players_new_pos[i].y -= var_f30;
+                BoardPlayerPosSetV(players[i], &players_new_pos[i]);
+                if (GWPlayer[players[i]].character == 5) {
+                    target_scale -= 0.05f;
+                    if (target_scale < 0.65f) {
+                        target_scale = 0.65f;
                     }
-                    sp90.x = sp90.y = sp90.z = var_f31;
-                    BoardPlayerScaleSetV(sp2C[i], &sp90);
+                    players_new_scale.x = players_new_scale.y = players_new_scale.z = target_scale;
+                    BoardPlayerScaleSetV(players[i], &players_new_scale);
                 }
             }
             var_f30 *= 1.08f;
-            if (sp50[0] - spCC[0].y >= 300.0f && sp50[1] - spCC[1].y >= 300.0f) {
+            if (sp50[0] - players_new_pos[0].y >= 300.0f && sp50[1] - players_new_pos[1].y >= 300.0f) {
                 break;
             }
             HuPrcVSleep();
@@ -891,26 +893,26 @@ static void ExecItemPipe(void)
             HuPrcVSleep();
         }
         BoardCameraMoveSet(0);
-        spA8 = spCC[0];
-        spCC[0] = spCC[1];
-        spCC[1] = spA8;
-        i = sp58[0];
-        sp58[0] = sp58[1];
-        sp58[1] = i;
+        temp = players_new_pos[0];
+        players_new_pos[0] = players_new_pos[1];
+        players_new_pos[1] = temp;
+        i = players_spaces[0];
+        players_spaces[0] = players_spaces[1];
+        players_spaces[1] = i;
         for (i = 0; i < 2; i++) {
-            GWPlayer[sp2C[i]].space_curr = sp58[i];
+            GWPlayer[players[i]].space_curr = players_spaces[i];
         }
         for (i = 0; i < 2; i++) {
-            BoardPlayerMoveAwayStartCurr(sp58[i], 1);
-            BoardPlayerPosGet(sp2C[i], &spE4[i]);
-            BoardPlayerPosSetV(sp2C[i], &spCC[i]);
+            BoardPlayerMoveAwayStartCurr(players_spaces[i], 1);
+            BoardPlayerPosGet(players[i], &player_spaces_pos[i]);
+            BoardPlayerPosSetV(players[i], &players_new_pos[i]);
         }
         HuPrcVSleep();
         BoardCameraMoveSet(1);
         for (i = 0; i < 2; i++) {
-            BoardPlayerMotionStart(sp2C[i], 4, 0);
-            BoardPlayerVoiceEnableSet(sp2C[i], 4, 0);
-            BoardModelVisibilitySet(BoardPlayerModelGet(sp2C[i]), 0);
+            BoardPlayerMotionStart(players[i], 4, 0);
+            BoardPlayerVoiceEnableSet(players[i], 4, 0);
+            BoardModelVisibilitySet(BoardPlayerModelGet(players[i]), 0);
         }
         WipeCreate(WIPE_MODE_IN, WIPE_TYPE_NORMAL, 30);
         while (WipeStatGet() != 0) {
@@ -919,85 +921,85 @@ static void ExecItemPipe(void)
         temp_f28 = 19.0f;
         var_f29 = 0.0f;
         for (i = 0; i < 2; i++) {
-            VECSubtract(&spE4[i], &spCC[i], &spB4[i]);
+            VECSubtract(&player_spaces_pos[i], &players_new_pos[i], &spB4[i]);
             VECScale(&spB4[i], &spB4[i], 0.03f);
-            BoardModelVisibilitySet(BoardPlayerModelGet(sp2C[i]), 1);
+            BoardModelVisibilitySet(BoardPlayerModelGet(players[i]), 1);
         }
         PlayerFXPlay(currItemRestore, 0x122);
-        var_f31 = 0.65f;
+        target_scale = 0.65f;
         var_r27 = 5;
         while (1) {
             var_f30 = temp_f28 - 0.06666667f * (var_f29 * var_f29 * 0.25f);
-            var_r30 = 0;
+            j = 0;
             for (i = 0; i < 2; i++) {
-                if (GWPlayer[sp2C[i]].character == 5) {
+                if (GWPlayer[players[i]].character == 5) {
                     if (var_r27 != 0) {
                         var_r27--;
                     }
                     else {
-                        var_f31 += 0.05f;
-                        if (var_f31 > 1.0f) {
-                            var_f31 = 1.0f;
+                        target_scale += 0.05f;
+                        if (target_scale > 1.0f) {
+                            target_scale = 1.0f;
                         }
-                        sp90.x = sp90.y = sp90.z = var_f31;
-                        BoardPlayerScaleSetV(sp2C[i], &sp90);
+                        players_new_scale.x = players_new_scale.y = players_new_scale.z = target_scale;
+                        BoardPlayerScaleSetV(players[i], &players_new_scale);
                     }
                 }
-                spCC[i].y += var_f30;
-                if (fabs(spCC[i].x - spE4[i].x) <= fabs(spB4[i].x)) {
-                    spCC[i].x = spE4[i].x;
-                    var_r30++;
+                players_new_pos[i].y += var_f30;
+                if (fabs(players_new_pos[i].x - player_spaces_pos[i].x) <= fabs(spB4[i].x)) {
+                    players_new_pos[i].x = player_spaces_pos[i].x;
+                    j++;
                 }
                 else {
-                    spCC[i].x += spB4[i].x;
+                    players_new_pos[i].x += spB4[i].x;
                 }
-                if (fabs(spCC[i].z - spE4[i].z) <= fabs(spB4[i].z)) {
-                    spCC[i].z = spE4[i].z;
-                    var_r30++;
+                if (fabs(players_new_pos[i].z - player_spaces_pos[i].z) <= fabs(spB4[i].z)) {
+                    players_new_pos[i].z = player_spaces_pos[i].z;
+                    j++;
                 }
                 else {
-                    spCC[i].z += spB4[i].z;
+                    players_new_pos[i].z += spB4[i].z;
                 }
-                if (spCC[i].y < spE4[i].y) {
-                    spCC[i].y = spE4[i].y;
-                    var_r30++;
+                if (players_new_pos[i].y < player_spaces_pos[i].y) {
+                    players_new_pos[i].y = player_spaces_pos[i].y;
+                    j++;
                 }
-                BoardPlayerPosSetV(sp2C[i], &spCC[i]);
+                BoardPlayerPosSetV(players[i], &players_new_pos[i]);
             }
             var_f29 += 1.0f;
-            if (var_r30 == 6) {
+            if (j == 6) {
                 break;
             }
             HuPrcVSleep();
         }
-        BoardPlayerMotionShiftSet(sp2C[1], 6, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
-        BoardModelVoiceEnableSet(BoardPlayerModelGet(sp2C[1]), 6, 0);
+        BoardPlayerMotionShiftSet(players[1], 6, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+        BoardModelVoiceEnableSet(BoardPlayerModelGet(players[1]), 6, 0);
         CharEffectLayerSet(2);
-        BoardPlayerIdleSet(sp2C[0]);
+        BoardPlayerIdleSet(players[0]);
         for (i = 0; i < 45; i++) {
-            sp9C.y -= 0.044444446f;
-            for (var_r30 = 0; var_r30 < 2; var_r30++) {
-                BoardModelScaleSetV(sp30[var_r30], &sp9C);
+            item_pos.y -= 0.044444446f;
+            for (j = 0; j < 2; j++) {
+                BoardModelScaleSetV(item_models[j], &item_pos);
             }
             HuPrcVSleep();
         }
         for (i = 0; i < 2; i++) {
-            BoardModelVisibilitySet(sp30[i], 0);
+            BoardModelVisibilitySet(item_models[i], 0);
         }
-        BoardUiInlineFunc03(sp2C[0]);
+        BoardUiInlineFunc03(players[0]);
         BoardWinCreate(2, MAKE_MESSID(18, 29), -1);
-        BoardWinInsertMesSet(GWPlayerCfg[sp2C[0]].character, 0);
-        BoardWinInsertMesSet(GWPlayerCfg[sp2C[1]].character, 1);
+        BoardWinInsertMesSet(GWPlayerCfg[players[0]].character, 0);
+        BoardWinInsertMesSet(GWPlayerCfg[players[1]].character, 1);
         BoardWinWait();
         BoardWinKill();
-        BoardPlayerIdleSet(sp2C[1]);
+        BoardPlayerIdleSet(players[1]);
         HuPrcSleep(8);
-        BoardModelVoiceEnableSet(BoardPlayerModelGet(sp2C[1]), 6, 1);
+        BoardModelVoiceEnableSet(BoardPlayerModelGet(players[1]), 6, 1);
     }
-    BoardPlayerVoiceEnableSet(sp2C[0], 4, 1);
-    BoardPlayerVoiceEnableSet(sp2C[1], 4, 1);
+    BoardPlayerVoiceEnableSet(players[0], 4, 1);
+    BoardPlayerVoiceEnableSet(players[1], 4, 1);
     for (i = 0; i < 2; i++) {
-        BoardModelKill(sp30[i]);
+        BoardModelKill(item_models[i]);
     }
     HuPrcKill(NULL);
     while (1) {
@@ -3039,6 +3041,245 @@ static void ExecItemSkeletonKey(void)
         }
         BoardWinWait();
         BoardWinKill();
+    }
+    HuPrcKill(NULL);
+    while (1) {
+        HuPrcVSleep();
+    }
+}
+
+static void ExecItemWarpBlock(void)
+{
+    Vec player_spaces_pos[2];
+    Vec players_new_pos[2];
+    Vec spB4[2];
+    Vec temp;
+    Vec item_pos;
+    Vec players_new_scale;
+    Vec sp84;
+    Vec sp78;
+    Vec sp6C;
+    Vec sp60;
+    s32 players_spaces[2];
+    float players_height[2];
+    float sp48[2];
+    s16 item_models[2];
+    s16 players[2];
+    float initial_height_decrease;
+    float height_decrease;
+    float var_f29;
+    float target_scale;
+    s16 target_player;
+    s16 win;
+    s32 temp_r25;
+    s32 temp_r29;
+    s32 temp_r19;
+    s32 temp_r18;
+    s16 var_r27;
+    s32 j;
+    s32 i;
+
+    s32 real_spaces_idx[MAX_SPACES];
+    s32 real_spaces_size = 0;
+
+    for (i = 1; i < BoardSpaceCountGet(0) + 1; i++) {
+        if (BoardSpaceGet(0, i)->type != 0) {
+            real_spaces_idx[real_spaces_size] = i;
+            real_spaces_size++;
+        }
+    }
+
+    HuAudFXPlay(0x350);
+    ItemShowProc(NULL, NULL);
+    for (i = 0; i < 1; i++) {
+        item_models[i] = BoardModelCreate(BoardItemModelGet(currItem), NULL, 1);
+        BoardModelLayerSet(item_models[i], 2);
+        item_pos.x = item_pos.z = 2.0f;
+        item_pos.y = 0.0f;
+        BoardModelScaleSetV(item_models[i], &item_pos);
+        BoardModelVisibilitySet(item_models[i], 0);
+    }
+    // BoardCharWheelInit(currItemRestore, 3);
+    // BoardCharWheelWait();
+    // target_player = BoardCharWheelResultGet();
+    players[0] = currItemRestore;
+    // players[1] = currItemRestore;
+    players_spaces[0] = GWPlayer[currItemRestore].space_curr;
+    players_spaces[1] = real_spaces_idx[BoardRandMod(real_spaces_size)]; // Random space
+    
+    for (i = 0; i < 1; i++) {
+        // players_spaces[i] = GWPlayer[players[i]].space_curr;
+        BoardSpacePosGet(0, players_spaces[i], &player_spaces_pos[i]);
+        BoardModelPosSetV(item_models[i], &player_spaces_pos[i]);
+    }
+    if (players_spaces[0] == players_spaces[1]) {
+        HuWinMesMaxSizeGet(1, sp48, MAKE_MESSID(18, 18));
+        win = HuWinCreate(-10000.0f, -10000.0f, sp48[0], sp48[1], 0);
+        HuWinMesSet(win, MAKE_MESSID(18, 18));
+        HuWinMesWait(win);
+        HuPrcSleep(180);
+        HuWinKill(win);
+    }
+    else {
+        // BoardUiInlineFunc03(players[1]);
+        HuAudFXPlay(0x318);
+        for (i = 0; i < 1; i++) {
+            BoardModelVisibilitySet(item_models[i], 1);
+            BoardPlayerPosGet(players[i], &players_new_pos[i]);
+        }
+        BoardSpacePosGet(0, players_spaces[1], &players_new_pos[1]);
+        for (i = 0; i < 60; i++) {
+            item_pos.y += 0.033333335f;
+            for (j = 0; j < 1; j++) {
+                BoardModelScaleSetV(item_models[j], &item_pos);
+                players_new_pos[j].y += 3.3333333f;
+                BoardPlayerPosSetV(players[j], &players_new_pos[j]);
+            }
+            HuPrcVSleep();
+        }
+        item_pos.y = 2.0f;
+        for (i = 0; i < 1; i++) {
+            BoardModelScaleSetV(item_models[i], &item_pos);
+        }
+        HuPrcSleep(10);
+        HuAudFXPlay(0x35A);
+        omVibrate(players[0], 0xC, 4, 2);
+        height_decrease = 5.0f;
+        players_height[0] = players_new_pos[0].y;
+        players_height[1] = players_new_pos[1].y;
+        target_scale = 1.0f;
+        while (1) {
+            for (i = 0; i < 1; i++) {
+                players_new_pos[i].y -= height_decrease;
+                BoardPlayerPosSetV(players[i], &players_new_pos[i]);
+                if (GWPlayer[players[i]].character == 5) {
+                    target_scale -= 0.05f;
+                    if (target_scale < 0.65f) {
+                        target_scale = 0.65f;
+                    }
+                    players_new_scale.x = players_new_scale.y = players_new_scale.z = target_scale;
+                    BoardPlayerScaleSetV(players[i], &players_new_scale);
+                }
+            }
+            height_decrease *= 1.08f;
+            if (players_height[0] - players_new_pos[0].y >= 300.0f) {
+                break;
+            }
+            HuPrcVSleep();
+        }
+        WipeColorSet(0, 0, 0);
+        WipeCreate(WIPE_MODE_OUT, WIPE_TYPE_NORMAL, 30);
+        while (WipeStatGet() != 0) {
+            HuPrcVSleep();
+        }
+        BoardCameraMoveSet(0);
+        temp = players_new_pos[0];
+        players_new_pos[0] = players_new_pos[1];
+        players_new_pos[1] = temp;
+        i = players_spaces[0];
+        players_spaces[0] = players_spaces[1];
+        players_spaces[1] = i;
+        for (i = 0; i < 1; i++) {
+            GWPlayer[players[i]].space_curr = players_spaces[i];
+        }
+        for (i = 0; i < 1; i++) {
+            BoardPlayerMoveAwayStartCurr(players_spaces[i], 1);
+            BoardPlayerPosGet(players[i], &player_spaces_pos[i]);
+            BoardPlayerPosSetV(players[i], &players_new_pos[i]);
+        }
+        HuPrcVSleep();
+        BoardCameraMoveSet(1);
+        for (i = 0; i < 1; i++) {
+            BoardPlayerMotionStart(players[i], 4, 0);
+            BoardPlayerVoiceEnableSet(players[i], 4, 0);
+            BoardModelVisibilitySet(BoardPlayerModelGet(players[i]), 0);
+        }
+        WipeCreate(WIPE_MODE_IN, WIPE_TYPE_NORMAL, 30);
+        while (WipeStatGet() != 0) {
+            HuPrcVSleep();
+        }
+        initial_height_decrease = 19.0f;
+        var_f29 = 0.0f;
+        for (i = 0; i < 1; i++) {
+            VECSubtract(&player_spaces_pos[i], &players_new_pos[i], &spB4[i]);
+            VECScale(&spB4[i], &spB4[i], 0.03f);
+            BoardModelVisibilitySet(BoardPlayerModelGet(players[i]), 1);
+        }
+        PlayerFXPlay(currItemRestore, 0x122);
+        target_scale = 0.65f;
+        var_r27 = 5;
+        while (1) {
+            height_decrease = initial_height_decrease - 0.06666667f * (var_f29 * var_f29 * 0.25f);
+            j = 0;
+            for (i = 0; i < 1; i++) {
+                if (GWPlayer[players[i]].character == 5) {
+                    if (var_r27 != 0) {
+                        var_r27--;
+                    }
+                    else {
+                        target_scale += 0.05f;
+                        if (target_scale > 1.0f) {
+                            target_scale = 1.0f;
+                        }
+                        players_new_scale.x = players_new_scale.y = players_new_scale.z = target_scale;
+                        BoardPlayerScaleSetV(players[i], &players_new_scale);
+                    }
+                }
+                players_new_pos[i].y += height_decrease;
+                if (fabs(players_new_pos[i].x - player_spaces_pos[i].x) <= fabs(spB4[i].x)) {
+                    players_new_pos[i].x = player_spaces_pos[i].x;
+                    j++;
+                }
+                else {
+                    players_new_pos[i].x += spB4[i].x;
+                }
+                if (fabs(players_new_pos[i].z - player_spaces_pos[i].z) <= fabs(spB4[i].z)) {
+                    players_new_pos[i].z = player_spaces_pos[i].z;
+                    j++;
+                }
+                else {
+                    players_new_pos[i].z += spB4[i].z;
+                }
+                if (players_new_pos[i].y < player_spaces_pos[i].y) {
+                    players_new_pos[i].y = player_spaces_pos[i].y;
+                    j++;
+                }
+                BoardPlayerPosSetV(players[i], &players_new_pos[i]);
+            }
+            var_f29 += 1.0f;
+            if (j == 3) {
+                break;
+            }
+            HuPrcVSleep();
+        }
+        // BoardPlayerMotionShiftSet(players[1], 6, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+        // BoardModelVoiceEnableSet(BoardPlayerModelGet(players[1]), 6, 0);
+        CharEffectLayerSet(2);
+        BoardPlayerIdleSet(players[0]);
+        for (i = 0; i < 45; i++) {
+            item_pos.y -= 0.044444446f;
+            for (j = 0; j < 1; j++) {
+                BoardModelScaleSetV(item_models[j], &item_pos);
+            }
+            HuPrcVSleep();
+        }
+        for (i = 0; i < 1; i++) {
+            BoardModelVisibilitySet(item_models[i], 0);
+        }
+        BoardUiInlineFunc03(players[0]);
+        // BoardWinCreate(2, MAKE_MESSID(18, 29), -1);
+        // BoardWinInsertMesSet(GWPlayerCfg[players[0]].character, 0);
+        // BoardWinInsertMesSet(GWPlayerCfg[players[1]].character, 1);
+        // BoardWinWait();
+        // BoardWinKill();
+        // BoardPlayerIdleSet(players[1]);
+        HuPrcSleep(8);
+        // BoardModelVoiceEnableSet(BoardPlayerModelGet(players[1]), 6, 1);
+    }
+    BoardPlayerVoiceEnableSet(players[0], 4, 1);
+    // BoardPlayerVoiceEnableSet(players[1], 4, 1);
+    for (i = 0; i < 1; i++) {
+        BoardModelKill(item_models[i]);
     }
     HuPrcKill(NULL);
     while (1) {
