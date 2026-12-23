@@ -594,7 +594,7 @@ static void UpdateOverheadView(OMOBJ *arg0) {
     s32 var_r28;
     s32 var_r27;
     s32 i;
-    u32 var_r26;
+    u32 button_down;
     OverheadWork *temp_r31;
     Mtx sp5C;
     Mtx sp2C;
@@ -611,8 +611,9 @@ static void UpdateOverheadView(OMOBJ *arg0) {
         omDelObjEx(HuPrcCurrentGet(), arg0);
         return;
     }
-    var_r26 = HuPadBtnDown[GWPlayer[viewPlayer].port];
-    if (var_r26 == 0x20) {
+    // Extra: button_down == 0x2020 too because that is what's triggered for me
+    button_down = HuPadBtnDown[GWPlayer[viewPlayer].port];
+    if (button_down == 0x20 || button_down == 0x2020) {
         temp_r31->unk01 ^= 1;
         HuAudFXPlay(0x1C);
     }

@@ -1,4 +1,5 @@
 #include "game/board/roll.h"
+#include "dolphin/os.h"
 #include "dolphin/pad.h"
 #include "game/audio.h"
 #include "game/board/audio.h"
@@ -403,28 +404,29 @@ static void DoInput(s32 arg0)
 {
     s32 var_r31;
     s32 var_r30;
-    u16 sp8[1];
+    u16 button_roll[1];
 
     destMode = 0;
     lbl_801D4098 = 0;
     while (1) {
         HuPrcVSleep();
-        *sp8 = GetBtnRoll(rollPlayer);
+        *button_roll = GetBtnRoll(rollPlayer);
         if (BoardPauseActiveCheck()) {
-            *sp8 = 0;
+            *button_roll = 0;
             continue;
         }
-        if (*sp8 == 0x100) {
+        if (*button_roll == 0x100) {
             inputTimer++;
             break;
         }
         if (inputTimer == 0) {
-            if (*sp8 == 0x10) {
+            if (*button_roll == 0x10) {
                 destMode = -3;
                 HuAudFXPlay(1);
                 break;
             }
-            if (*sp8 == 0x20) {
+            // Extra: *button_roll == 0x2020 too because that is what's triggered for me
+            if (*button_roll == 0x20 || *button_roll == 0x2020) {
                 destMode = -4;
                 HuAudFXPlay(1);
                 break;
@@ -436,16 +438,16 @@ static void DoInput(s32 arg0)
             }
             // TODO(me): Make a coherent logic that handles multiple item usage better
             if (BoardItemPrevGet() != -1 && BoardItemPrevGet() != BOARD_ITEM_GADDBRUSH) {
-                if (_CheckFlag(FLAG_ID_MAKE(1, 9)) && GWBoardGet() == BOARD_ID_MAIN6 && *sp8 == 0x200 && var_r31 != 0) {
+                if (_CheckFlag(FLAG_ID_MAKE(1, 9)) && GWBoardGet() == BOARD_ID_MAIN6 && *button_roll == 0x200 && var_r31 != 0) {
                     HuAudFXPlay(4);
                 }
             }
             else if (var_r31 == 0 || BoardMegaDoubleDiceCheck() || _CheckFlag(FLAG_ID_MAKE(1, 9))) {
-                if (_CheckFlag(FLAG_ID_MAKE(1, 9)) && GWBoardGet() == BOARD_ID_MAIN6 && *sp8 == 0x200 && var_r31 != 0) {
+                if (_CheckFlag(FLAG_ID_MAKE(1, 9)) && GWBoardGet() == BOARD_ID_MAIN6 && *button_roll == 0x200 && var_r31 != 0) {
                     HuAudFXPlay(4);
                 }
             }
-            else if (*sp8 == 0x200) {
+            else if (*button_roll == 0x200) {
                 destMode = -2;
                 HuAudFXPlay(3);
                 BoardPauseDisableSet(1);
