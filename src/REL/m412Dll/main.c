@@ -58,11 +58,22 @@ char *lbl_1_data_298[0x17] = { "sb_hahen-sb_hahen01", "sb_hahen-sb_hahen02", "sb
     "sb_hahen-sb_hahen12", "sb_hahen-sb_hahen13", "sb_hahen-sb_hahen14", "sb_hahen-sb_hahen15", "sb_hahen-sb_hahen16", "sb_hahen-sb_hahen17",
     "sb_hahen-sb_hahen18", "sb_hahen-sb_hahen19", "sb_hahen-sb_hahen20", "sb_hahen-sb_hahen21", "sb_hahen-sb_hahen22", "sb_hahen-sb_hahen23" };
 
+// Extra
+static s32 score[ARRAY_COUNT(GWPlayer)];
+static s32 rank;
+
 void ObjectSetup(void)
 {
     f32 temp_f30;
     f32 temp_f29;
     f32 temp_f31;
+    s32 i;
+
+    // Extra
+    for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+        score[i] = 0;
+    }
+    rank = 0;
 
     lbl_1_bss_274 = omInitObjMan(0x32, 0x2000);
     omGameSysInit(lbl_1_bss_274);
@@ -574,7 +585,7 @@ void fn_1_2064(void)
     f32 spC;
     f32 sp8;
     HUPROCESS *temp_r26;
-    s32 var_r30;
+    s32 i;
     unkStruct *temp_r28;
     unkStruct3 *temp_r29;
     unkStruct *temp_r31;
@@ -594,9 +605,9 @@ void fn_1_2064(void)
         temp_r31->unk24.z -= 0.9f;
         if (temp_r31->unk30 != 100.0f) {
             HuSetVecF(&sp28, temp_r31->unk10.x, temp_r31->unk10.y, temp_r31->unk10.z);
-            for (var_r30 = 0; var_r30 < 0x20; var_r30++) {
-                temp_r28 = lbl_1_bss_278[var_r30];
-                if ((var_r30 != temp_r31->unk6) && temp_r28 && (temp_r28->unk6 != -1)) {
+            for (i = 0; i < 0x20; i++) {
+                temp_r28 = lbl_1_bss_278[i];
+                if ((i != temp_r31->unk6) && temp_r28 && (temp_r28->unk6 != -1)) {
                     HuSetVecF(&sp1C, temp_r28->unk10.x, temp_r28->unk10.y, temp_r28->unk10.z);
                     HuSubVecF(&sp10, &sp28, &sp1C);
                     if (sqrtf((sp10.z * sp10.z) + ((sp10.x * sp10.x) + (sp10.y * sp10.y))) < (temp_r31->unk30 + temp_r28->unk30)) {
@@ -610,14 +621,17 @@ void fn_1_2064(void)
         }
         HuSetVecF(&sp28, temp_r31->unk10.x, 0.0, temp_r31->unk10.z);
 
-        for (var_r30 = 0; var_r30 < 4; var_r30++) {
-            temp_r29 = &lbl_1_bss_4D4[var_r30];
+        for (i = 0; i < 4; i++) {
+            temp_r29 = &lbl_1_bss_4D4[i];
             HuSetVecF(&sp1C, temp_r29->unk40.x, 0.0, temp_r29->unk40.z);
             HuSubVecF(&sp10, &sp28, &sp1C);
             if ((sqrtf((sp10.z * sp10.z) + ((sp10.x * sp10.x) + (sp10.y * sp10.y))) < (temp_r31->unk30 + temp_r29->unk60.x))
                 && ((150.0f + temp_r29->unk40.y + temp_r31->unk30) > temp_r31->unk10.y)) {
 
-                if (temp_r29->unk30 != 3) {
+                if (temp_r29->state != 3) {
+                    // Extra
+                    score[i] = rank++;
+
                     if (temp_r31->unkC == 0) {
                         omVibrate(temp_r29->unk24, 0xC, 4, 2);
                     }
@@ -626,7 +640,7 @@ void fn_1_2064(void)
                     }
                 }
                 HuAudFXPlay(0x585);
-                temp_r29->unk30 = 3;
+                temp_r29->state = 3;
                 temp_r31->unk8 = 1;
             }
         }
@@ -652,21 +666,21 @@ void fn_1_2064(void)
     temp_r31->unkA = 1;
     if (temp_r31->unkC == 1) {
 
-        for (var_r30 = 0; var_r30 < 4; var_r30++) {
-            if (lbl_1_bss_4D4[var_r30].unk30 != 3) {
-                omVibrate(lbl_1_bss_4D4[var_r30].unk24, 0xC, 6, 6);
+        for (i = 0; i < 4; i++) {
+            if (lbl_1_bss_4D4[i].state != 3) {
+                omVibrate(lbl_1_bss_4D4[i].unk24, 0xC, 6, 6);
             }
         }
         Hu3DModelPosSet(temp_r31->unk4, temp_r31->unk10.x, temp_r31->unk10.y, temp_r31->unk10.z);
         Hu3DModelAttrReset(temp_r31->unk4, HU3D_ATTR_DISPOFF);
         Hu3DModelShadowDispOn(temp_r31->unk4);
 
-        for (var_r30 = 0; var_r30 < 0x17; var_r30++) {
+        for (i = 0; i < 0x17; i++) {
             temp_r26 = HuPrcChildCreate(fn_1_1DBC, 0x2000, 0x1000, 0, HuPrcCurrentGet());
             var_r27 = HuMemDirectMalloc(HEAP_MODEL, sizeof(unkStruct4));
             temp_r26->user_data = var_r27;
             var_r27->unk0 = temp_r31->unk4;
-            var_r27->unk4 = var_r30;
+            var_r27->unk4 = i;
             var_r27->unk8 = 1;
             var_r27->unkC.x = temp_r31->unk10.x;
             var_r27->unkC.y = temp_r31->unk10.y;
@@ -811,13 +825,13 @@ loop_10:
         goto loop_10;
     }
     var_r26 = frandmod(4);
-    if (lbl_1_bss_4D4[var_r26].unk30 == 3) {
+    if (lbl_1_bss_4D4[var_r26].state == 3) {
         for (var_r23 = 3; var_r23 != 0; var_r23--) {
             var_r26++;
             if (var_r26 >= 4) {
                 var_r26 = 0;
             }
-            if (lbl_1_bss_4D4[var_r26].unk30 != 3)
+            if (lbl_1_bss_4D4[var_r26].state != 3)
                 break;
         }
     }
@@ -1012,13 +1026,13 @@ loop_1:
     }
     HuPrcSleep(0xA);
     var_r26 = frandmod(4);
-    if (lbl_1_bss_4D4[var_r26].unk30 == 3) {
+    if (lbl_1_bss_4D4[var_r26].state == 3) {
         for (var_r25 = 3; var_r25 != 0; var_r25--) {
             var_r26 += 1;
             if (var_r26 >= 4) {
                 var_r26 = 0;
             }
-            if (lbl_1_bss_4D4[var_r26].unk30 != 3)
+            if (lbl_1_bss_4D4[var_r26].state != 3)
                 break;
         }
     }
@@ -1615,7 +1629,7 @@ void fn_1_7C60(void)
     unkStruct3 *temp_r31;
 
     temp_r31 = HuPrcCurrentGet()->user_data;
-    temp_r31->unk30 = 0;
+    temp_r31->state = 0;
     temp_r31->unk9C = 0;
     temp_r31->unkA0 = -1;
 
@@ -1633,7 +1647,7 @@ loop_6:
     if (GWPlayerCfg[temp_r31->unk24].iscom == 1) {
         fn_1_6814(temp_r31);
     }
-    switch (temp_r31->unk30) {
+    switch (temp_r31->state) {
         default:
             HuSetVecF(&sp1A0, fn_1_4E58(temp_r31->unk24, 0) / 4.0f, 0.0, -fn_1_4E58(temp_r31->unk24, 1) / 4.0f);
             temp_r31->unk60.z = sqrtf((sp1A0.z * sp1A0.z) + ((sp1A0.x * sp1A0.x) + (sp1A0.y * sp1A0.y)));
@@ -1647,23 +1661,23 @@ loop_6:
                 }
                 temp_r31->unk54.y = fn_1_6594(temp_r31->unk54.y, atan2d(sp1A0.x, sp1A0.z), 0.4f);
                 if (temp_r31->unk60.z >= 8.0f) {
-                    if (temp_r31->unk30 != 2) {
-                        temp_r31->unk30 = 2;
+                    if (temp_r31->state != 2) {
+                        temp_r31->state = 2;
                         CharMotionShiftSet(
                             lbl_1_data_0[GWPlayerCfg[temp_r31->unk24].character], temp_r31->unkC[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
                         Hu3DMotionShiftSet(temp_r31->unk2, temp_r31->unk18[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
                     }
                 }
-                else if (temp_r31->unk30 != 1) {
-                    temp_r31->unk30 = 1;
+                else if (temp_r31->state != 1) {
+                    temp_r31->state = 1;
                     CharMotionShiftSet(lbl_1_data_0[GWPlayerCfg[temp_r31->unk24].character], temp_r31->unkC[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
                     Hu3DMotionShiftSet(temp_r31->unk2, temp_r31->unk18[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
                 }
                 temp_r31->unk7C.x += 0.1f * sp1A0.x;
                 temp_r31->unk7C.z += 0.1f * sp1A0.z;
             }
-            else if (temp_r31->unk30 != 0) {
-                temp_r31->unk30 = 0;
+            else if (temp_r31->state != 0) {
+                temp_r31->state = 0;
                 CharMotionSet(lbl_1_data_0[GWPlayerCfg[temp_r31->unk24].character], temp_r31->unkC[0]);
                 Hu3DModelAttrSet(temp_r31->unk0, HU3D_MOTATTR_LOOP);
                 Hu3DMotionSet(temp_r31->unk2, temp_r31->unk18[0]);
@@ -1695,7 +1709,7 @@ loop_6:
             temp_r31->unk40.z += temp_r31->unk7C.z;
             if ((temp_r31->unk38 = fn_1_53F4(temp_r31, temp_r31->unk40.x, temp_r31->unk40.y, temp_r31->unk40.z)) != -1) {
                 temp_r30 = &lbl_1_bss_4D4[temp_r31->unk38];
-                if (temp_r30->unk30 != 3) {
+                if (temp_r30->state != 3) {
                     var_f31 = atan2d((temp_r30->unk40.x - temp_r31->unk40.x), (temp_r30->unk40.z - temp_r31->unk40.z));
                     temp_f20 = atan2d(temp_r31->unk7C.x, temp_r31->unk7C.z);
                     var_f31 = ABS_INV(var_f31 - temp_f20);
@@ -2101,12 +2115,12 @@ void fn_1_B1C0(void)
     s16 var_r29;
     s32 var_r26;
     s32 var_r28;
-    s32 var_r31;
+    s32 i;
 
     lbl_1_bss_794 = 0;
 
-    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-        lbl_1_bss_780[var_r31] = -1;
+    for (i = 0; i < 4; i++) {
+        lbl_1_bss_780[i] = -1;
     }
     HuAudFXPlay(0x57F);
     fn_1_6EC(1465.0f, 770.0f, -2400.0f, 0x589);
@@ -2133,8 +2147,8 @@ void fn_1_B1C0(void)
     lbl_1_bss_794 = 3;
 
     while (1) {
-        for (var_r31 = 0, var_r28 = 0; var_r31 < 4; var_r31++) {
-            if (lbl_1_bss_4D4[var_r31].unk30 != 3) {
+        for (i = 0, var_r28 = 0; i < 4; i++) {
+            if (lbl_1_bss_4D4[i].state != 3) {
                 var_r28++;
             }
         }
@@ -2144,16 +2158,19 @@ void fn_1_B1C0(void)
         lbl_1_bss_790++;
         HuPrcVSleep();
     }
-    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-        if (lbl_1_bss_4D4[var_r31].unk30 != 3) {
-            lbl_1_bss_780[var_r31] = GWPlayerCfg[var_r31].character;
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_4D4[i].state != 3) {
+            lbl_1_bss_780[i] = GWPlayerCfg[i].character;
             if (_CheckFlag(0x1000C) == 0) {
-                GWPlayer[var_r31].coin_win = 10;
+                // GWPlayer[var_r31].coin_win = 10;
+                // Extra
+                score[i] = 10;
+                setMGRank(score);
             }
         }
     }
-    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-        lbl_1_bss_4D4[var_r31].unk30 = 4;
+    for (i = 0; i < 4; i++) {
+        lbl_1_bss_4D4[i].state = 4;
     }
     lbl_1_bss_794 = 4;
     HuAudSeqFadeOut(var_r26, 0x64);
@@ -2165,11 +2182,11 @@ void fn_1_B1C0(void)
     }
     HuPrcSleep(30);
     lbl_1_bss_794 = 5;
-    for (var_r31 = 0; var_r31 < 4; var_r31++) {
-        if (lbl_1_bss_780[var_r31] != -1)
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_780[i] != -1)
             break;
     }
-    if (var_r31 < 4) {
+    if (i < 4) {
         HuAudSStreamPlay(1);
         temp_r30 = MGSeqCreate(5, 3, lbl_1_bss_780[0], lbl_1_bss_780[1], lbl_1_bss_780[2], lbl_1_bss_780[3]);
     }
