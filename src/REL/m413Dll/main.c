@@ -1,3 +1,4 @@
+#include "dolphin/os.h"
 #include "game/audio.h"
 #include "game/disp.h"
 #include "game/gamework_data.h"
@@ -12,6 +13,8 @@
 
 
 #include "ext_math.h"
+#include "types.h"
+#include "dolphin/os/OSFastCast.h"
 
 #ifndef __MWERKS__
 #include "string.h"
@@ -40,7 +43,7 @@ typedef struct work_19C8 {
     s32 unk8;
     s32 unkC;
     s32 unk10;
-    s32 unk14;
+    s32 winner_idx;
     s32 unk18;
     s32 unk1C;
     s32 unk20;
@@ -48,7 +51,7 @@ typedef struct work_19C8 {
     s32 unk28;
     s32 unk2C;
     u8 unk30[0x10];
-    float unk40;
+    float display_score;
     s32 unk44;
     StructBss2A6C *unk48[2];
     u8 unk50[8][2];
@@ -76,7 +79,7 @@ typedef struct work_19C8 {
     float unk9C;
     float unkA0;
     s16 unkA4;
-} Work19C8;
+} PlayerData;
 
 typedef struct struct_bss_2A6C {
     u8 unk0;
@@ -102,7 +105,7 @@ typedef struct struct_bss_2A6C {
     StructBss2A6C *unk44;
     StructBss2A6C *unk48;
     StructBss2A6C *unk4C;
-    Work19C8 *unk50;
+    PlayerData *unk50;
 } StructBss2A6C;
 
 typedef struct struct_bss_2684 {
@@ -345,10 +348,10 @@ void fn_1_6D0(s8 arg0, float arg1, StructBss2A6C *arg2)
 s32 fn_1_7F8(StructBss2A6C *arg0, StructSp14C8 *arg1)
 {
     s32 temp_r29;
-    Work19C8 *temp_r28;
-    Work19C8 *temp_r27;
-    Work19C8 *temp_r26;
-    Work19C8 *temp_r25;
+    PlayerData *temp_r28;
+    PlayerData *temp_r27;
+    PlayerData *temp_r26;
+    PlayerData *temp_r25;
     s32 temp_r23;
     temp_r29 = 0;
     if (!arg0) {
@@ -422,7 +425,7 @@ s32 fn_1_7F8(StructBss2A6C *arg0, StructSp14C8 *arg1)
     return temp_r29;
 }
 
-void fn_1_EC0(Work19C8 *arg0)
+void fn_1_EC0(PlayerData *arg0)
 {
     s32 temp_r30;
     s32 temp_r29;
@@ -463,7 +466,7 @@ void fn_1_EC0(Work19C8 *arg0)
     }
 }
 
-void fn_1_10B8(Work19C8 *arg0)
+void fn_1_10B8(PlayerData *arg0)
 {
     s32 temp_r31;
     s32 temp_r30;
@@ -566,7 +569,7 @@ void fn_1_19C4(OMOBJ *object) { }
 
 void fn_1_19C8(OMOBJ *object)
 {
-    Work19C8 *temp_r31;
+    PlayerData *temp_r31;
     s32 sp19C;
     s32 spC4;
     s32 spC0;
@@ -1358,12 +1361,12 @@ void fn_1_52A4(s32 arg0)
                         }
                     }
                     if (sp14C8[temp_r29].unk0 == 5 && (sp14C8[temp_r29].unk2 & 0xF)) {
-                        Work19C8 *sp220[4];
+                        PlayerData *sp220[4];
                         s32 sp17C;
                         for (sp17C = 0; sp17C < 4; sp17C++) {
                             if ((1 << sp17C) & (sp14C8[temp_r29].unk2)) {
                                 sp220[sp17C] = lbl_1_bss_34[sp17C]->data;
-                                omVibrate(sp220[sp17C]->unk14, 12, 6, 6);
+                                omVibrate(sp220[sp17C]->winner_idx, 12, 6, 6);
                             }
                         }
                     }
@@ -1484,10 +1487,10 @@ void fn_1_8AC8(StructBss2A6C *arg0, StructSp14C8 *arg1)
 
 void fn_1_8C10(OMOBJ *object)
 {
-    s32 temp_r31;
+    s32 i;
     s32 temp_r30;
 
-    Work19C8 *sp88[4];
+    PlayerData *player_data[4];
     lbl_1_bss_4++;
     {
         s32 temp_r23;
@@ -1498,67 +1501,67 @@ void fn_1_8C10(OMOBJ *object)
     }
 
     fn_1_52A4(4);
-    for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-        sp88[temp_r31] = lbl_1_bss_34[temp_r31]->data;
+    for (i = 0; i < 4; i++) {
+        player_data[i] = lbl_1_bss_34[i]->data;
     }
     if (lbl_1_bss_18 == -1) {
-        if (sp88[0]->unk24 >= 100 || sp88[1]->unk24 >= 100 || sp88[2]->unk24 >= 100 || sp88[3]->unk24 >= 100) {
+        if (player_data[0]->unk24 >= 100 || player_data[1]->unk24 >= 100 || player_data[2]->unk24 >= 100 || player_data[3]->unk24 >= 100) {
             s32 sp78[4] = { 0, 1, 2, 3 };
-            for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
+            for (i = 0; i < 4; i++) {
                 s32 temp_r22 = rand8() % 4;
-                if (sp88[temp_r22]->unk24 >= 100) {
+                if (player_data[temp_r22]->unk24 >= 100) {
                     lbl_1_bss_18 = temp_r22;
                     for (temp_r30 = 0; temp_r30 < 4; temp_r30++) {
                         if (temp_r30 != temp_r22) {
-                            if (sp88[temp_r30]->unk24 >= 100) {
-                                sp88[temp_r30]->unk24 = sp88[temp_r30]->unk28;
+                            if (player_data[temp_r30]->unk24 >= 100) {
+                                player_data[temp_r30]->unk24 = player_data[temp_r30]->unk28;
                             }
                         }
                     }
                 }
                 else {
-                    for (temp_r30 = temp_r22; temp_r30 < 3 - temp_r31; temp_r30++) {
+                    for (temp_r30 = temp_r22; temp_r30 < 3 - i; temp_r30++) {
                         sp78[temp_r30] = sp78[temp_r30 + 1];
                     }
                 }
             }
         }
     }
-    temp_r31 = (sp88[0]->unk79 != 0) + (sp88[1]->unk79 != 0) + (sp88[2]->unk79 != 0) + (sp88[3]->unk79 != 0);
-    if (lbl_1_bss_18 == -1 && temp_r31 == 3) {
+    i = (player_data[0]->unk79 != 0) + (player_data[1]->unk79 != 0) + (player_data[2]->unk79 != 0) + (player_data[3]->unk79 != 0);
+    if (lbl_1_bss_18 == -1 && i == 3) {
         for (temp_r30 = 0; temp_r30 < 4; temp_r30++) {
-            if (!sp88[temp_r30]->unk78) {
+            if (!player_data[temp_r30]->unk78) {
                 lbl_1_bss_18 = temp_r30;
             }
         }
     }
-    if (lbl_1_bss_18 == -1 && temp_r31 == 4) {
+    if (lbl_1_bss_18 == -1 && i == 4) {
         lbl_1_bss_18 = 4;
     }
     if (lbl_1_bss_18 != -1) {
-        for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-            if (sp88[temp_r31]->unk48[0]) {
-                sp88[temp_r31]->unk48[0]->unk1 &= ~0x2;
+        for (i = 0; i < 4; i++) {
+            if (player_data[i]->unk48[0]) {
+                player_data[i]->unk48[0]->unk1 &= ~0x2;
             }
-            if (sp88[temp_r31]->unk48[1]) {
-                sp88[temp_r31]->unk48[1]->unk1 &= ~0x2;
+            if (player_data[i]->unk48[1]) {
+                player_data[i]->unk48[1]->unk1 &= ~0x2;
             }
-            sp88[temp_r31]->unk48[0] = NULL;
-            sp88[temp_r31]->unk48[1] = NULL;
+            player_data[i]->unk48[0] = NULL;
+            player_data[i]->unk48[1] = NULL;
         }
     }
-    for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-        sp88[temp_r31]->unk44 = (sp88[temp_r31]->unk40 == sp88[temp_r31]->unk24) ? sp88[temp_r31]->unk44 + 1 : 0;
-        sp88[temp_r31]->unk40 += (sp88[temp_r31]->unk40 < sp88[temp_r31]->unk24) ? 0.375 : 0;
-        sp88[temp_r31]->unk40 = (sp88[temp_r31]->unk40 > sp88[temp_r31]->unk24) ? (float)sp88[temp_r31]->unk24 : sp88[temp_r31]->unk40;
+    for (i = 0; i < 4; i++) {
+        player_data[i]->unk44 = (player_data[i]->display_score == player_data[i]->unk24) ? player_data[i]->unk44 + 1 : 0;
+        player_data[i]->display_score += (player_data[i]->display_score < player_data[i]->unk24) ? 0.375 : 0;
+        player_data[i]->display_score = (player_data[i]->display_score > player_data[i]->unk24) ? (float)player_data[i]->unk24 : player_data[i]->display_score;
         for (temp_r30 = 0; temp_r30 < 3; temp_r30++) {
-            float temp_f28 = sp88[temp_r31]->unk40;
+            float temp_f28 = player_data[i]->display_score;
             float sp4C = (s32)(temp_f28 / 100.0f) % 10;
             float temp_f22 = (s32)(temp_f28 / 10.0f) % 10;
             float temp_f24 = ((s32)temp_f28) % 10;
             float temp_f23 = temp_f28 - (s32)temp_f28;
-            float temp_f25 = (temp_r30 == 0) ? ((sp88[temp_r31]->unk24 / 100) % 10)
-                                             : ((temp_r30 == 1) ? ((sp88[temp_r31]->unk24 / 10) % 10) : sp88[temp_r31]->unk24 % 10);
+            float temp_f25 = (temp_r30 == 0) ? ((player_data[i]->unk24 / 100) % 10)
+                                             : ((temp_r30 == 1) ? ((player_data[i]->unk24 / 10) % 10) : player_data[i]->unk24 % 10);
             s32 sp98[5] = { 0, 15, -9, 3, 0 };
             switch (temp_r30) {
                 case 0:
@@ -1573,14 +1576,14 @@ void fn_1_8C10(OMOBJ *object)
                     temp_f25 = temp_f24 + temp_f23;
                     break;
             }
-            Hu3DModelRotSet(lbl_1_bss_34[temp_r31]->mdlId[temp_r30 + 1], 36.0f * temp_f25, 0, 0);
+            Hu3DModelRotSet(lbl_1_bss_34[i]->mdlId[temp_r30 + 1], 36.0f * temp_f25, 0, 0);
         }
     }
     {
         s32 spAC[8][3] = { 255, 64, 64, 32, 192, 255, 255, 128, 255, 32, 208, 32, 224, 32, 224, 230, 128, 32, 255, 240, 32, 160, 160, 160 };
         s32 temp_r29 = lbl_1_bss_2680;
         s32 temp_r28 = 0;
-        Work19C8 *sp68[4];
+        PlayerData *sp68[4];
         for (temp_r28 = 0; temp_r28 < 4; temp_r28++) {
             sp68[temp_r28] = lbl_1_bss_34[temp_r28]->data;
         }
@@ -1721,20 +1724,20 @@ void fn_1_D700(OMOBJ *object);
 
 void fn_1_A53C(OMOBJ *object)
 {
-    Work19C8 *sp28[4];
-    s32 temp_r31;
-    for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-        sp28[temp_r31] = lbl_1_bss_34[temp_r31]->data;
+    PlayerData *player_data[4];
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        player_data[i] = lbl_1_bss_34[i]->data;
     }
-    for (temp_r31 = 0; temp_r31 < 7; temp_r31++) {
+    for (i = 0; i < 7; i++) {
         s32 sp38[7] = { 1422, 1423, 1424, 1425, 1426, 1427, 1428 };
-        if (lbl_1_bss_48[temp_r31].unk0 > 3) {
-            lbl_1_bss_48[temp_r31].unk0 = 3;
+        if (lbl_1_bss_48[i].unk0 > 3) {
+            lbl_1_bss_48[i].unk0 = 3;
         }
-        if (lbl_1_bss_48[temp_r31].unk0 > 0) {
-            s32 temp_r19 = HuAudFXPlay(sp38[temp_r31]);
-            HuAudFXPanning(temp_r19, 0.5 + ((63 * lbl_1_bss_48[temp_r31].unk4[lbl_1_bss_48[temp_r31].unk0 - 1]) + 64));
-            lbl_1_bss_48[temp_r31].unk0--;
+        if (lbl_1_bss_48[i].unk0 > 0) {
+            s32 temp_r19 = HuAudFXPlay(sp38[i]);
+            HuAudFXPanning(temp_r19, 0.5 + ((63 * lbl_1_bss_48[i].unk4[lbl_1_bss_48[i].unk0 - 1]) + 64));
+            lbl_1_bss_48[i].unk0--;
         }
     }
     if (omSysExitReq && !WipeStatGet()) {
@@ -1777,10 +1780,10 @@ void fn_1_A53C(OMOBJ *object)
                 }
                 if (100.0f == lbl_1_bss_2C) {
                     Hu3DMotionSpeedSet(lbl_1_bss_30->mdlId[1], 1.0f);
-                    omVibrate(sp28[0]->unk14, 12, 4, 2);
-                    omVibrate(sp28[1]->unk14, 12, 4, 2);
-                    omVibrate(sp28[2]->unk14, 12, 4, 2);
-                    omVibrate(sp28[3]->unk14, 12, 4, 2);
+                    omVibrate(player_data[0]->winner_idx, 12, 4, 2);
+                    omVibrate(player_data[1]->winner_idx, 12, 4, 2);
+                    omVibrate(player_data[2]->winner_idx, 12, 4, 2);
+                    omVibrate(player_data[3]->winner_idx, 12, 4, 2);
                     HuAudFXPlay(1431);
                 }
                 if (145.0f == lbl_1_bss_2C) {
@@ -1834,8 +1837,8 @@ void fn_1_A53C(OMOBJ *object)
         case 1003:
             if (lbl_1_bss_20 < 0 && lbl_1_bss_2C == 0.0f) {
                 lbl_1_bss_20 = MGSeqFinishCreate();
-                for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-                    Work19C8 *temp_r25 = lbl_1_bss_34[temp_r31]->data;
+                for (i = 0; i < 4; i++) {
+                    PlayerData *temp_r25 = lbl_1_bss_34[i]->data;
                     HuSprAttrSet(temp_r25->unkA4, 0, HUSPR_ATTR_DISPOFF);
                 }
                 if (lbl_1_data_0 != -1) {
@@ -1848,16 +1851,38 @@ void fn_1_A53C(OMOBJ *object)
                     object->work[0]++;
                     lbl_1_bss_2C = 0;
                     if (lbl_1_bss_18 != 4) {
-                        lbl_1_bss_20 = MGSeqWinCreate(sp28[lbl_1_bss_18]->unk18, -1, -1, -1);
-                        GWPlayerCoinWinSet(sp28[lbl_1_bss_18]->unk14, 10);
+                        lbl_1_bss_20 = MGSeqWinCreate(player_data[lbl_1_bss_18]->unk18, -1, -1, -1);
+                        // GWPlayerCoinWinSet(player_data[lbl_1_bss_18]->winner_idx, 10);
+                        // Extra
+                        // Note: Keep in mind that display_score can lag behind as it's not the
+                        // actual score but the display score
+                        {
+                            s32 score[ARRAY_COUNT(GWPlayer)];
+                            s32 real_player_indicies[4] = { 0, 1, 2, 3 };
+                            s32 temp_r27 = 0;
+                            s32 j;
+                            for (i = 0; i < 4; i++) {
+                                for (j = 0; j < 4; j++) {
+                                    if (i == lbl_1_data_C[j]) {
+                                        real_player_indicies[temp_r27] = j;
+                                        temp_r27++;
+                                    }
+                                }
+                            }
+                            for (i = 0; i < 4; i++) {
+                                score[real_player_indicies[i]] = (s32)player_data[i]->display_score;
+                            }
+                            setMGRank(score);
+                        }
+
                         HuAudSStreamPlay(1);
                     }
                     else if (lbl_1_bss_18 == 4) {
                         lbl_1_bss_20 = MGSeqDrawCreate();
                         HuAudSStreamPlay(4);
                     }
-                    for (temp_r31 = 0; temp_r31 < 4; temp_r31++) {
-                        Hu3DModelRotSet(lbl_1_bss_34[temp_r31]->mdlId[4], 0, (lbl_1_bss_18 == temp_r31) ? 90 : -90, 0);
+                    for (i = 0; i < 4; i++) {
+                        Hu3DModelRotSet(lbl_1_bss_34[i]->mdlId[4], 0, (lbl_1_bss_18 == i) ? 90 : -90, 0);
                     }
                 }
             }
@@ -1971,7 +1996,7 @@ void fn_1_B6C4(HU3DMODEL *arg0, Mtx arg1)
                 s32 temp_r17 = 25;
                 s32 sp20 = (temp_r27 * 300) - 450;
                 s32 sp1C = (505 - temp_r17) + (temp_r29 * (temp_r17 * 2));
-                Work19C8 *temp_r30 = lbl_1_bss_34[temp_r27]->data;
+                PlayerData *temp_r30 = lbl_1_bss_34[temp_r27]->data;
                 s32 temp_r23 = temp_r30->unk50[temp_r30->unk60][temp_r29];
                 if (temp_r30->unk65[0] == 0 || temp_r30->unk65[0] > 7) {
                     if (sp60[temp_r23] != -1) {
@@ -2082,10 +2107,10 @@ void fn_1_CBB4(OMOBJ *object)
 {
     s32 sp8[4] = { 0, 1, 2, 3 };
     s32 temp_r27 = 0;
-    Work19C8 *temp_r31 = object->data;
+    PlayerData *temp_r31 = object->data;
     s32 temp_r29;
     s32 temp_r28;
-    memset(temp_r31, 0, sizeof(Work19C8));
+    memset(temp_r31, 0, sizeof(PlayerData));
     if (object->work[0] == 0) {
         lbl_1_data_C[0] = lbl_1_data_C[1] = lbl_1_data_C[2] = lbl_1_data_C[3] = -1;
         for (temp_r29 = 0; temp_r29 < 4; temp_r29++) {
@@ -2108,18 +2133,18 @@ void fn_1_CBB4(OMOBJ *object)
     }
     temp_r31->unk0 = temp_r31->unk4 = temp_r31->unk8 = temp_r31->unkC = 0;
     temp_r31->unk10 = object->work[0];
-    temp_r31->unk14 = sp8[temp_r31->unk10];
-    if (temp_r31->unk14 == 4) {
+    temp_r31->winner_idx = sp8[temp_r31->unk10];
+    if (temp_r31->winner_idx == 4) {
         OSReport("m413:wrong player group\n");
-        temp_r31->unk14 = temp_r31->unk10;
+        temp_r31->winner_idx = temp_r31->unk10;
     }
-    temp_r31->unk18 = GWPlayerCfg[temp_r31->unk14].character;
-    temp_r31->unk1C = (GWPlayerCfg[temp_r31->unk14].iscom) ? -1 : GWPlayerCfg[temp_r31->unk14].pad_idx;
-    temp_r31->unk20 = (temp_r31->unk1C != -1) ? 0 : GWPlayerCfg[temp_r31->unk14].diff;
+    temp_r31->unk18 = GWPlayerCfg[temp_r31->winner_idx].character;
+    temp_r31->unk1C = (GWPlayerCfg[temp_r31->winner_idx].iscom) ? -1 : GWPlayerCfg[temp_r31->winner_idx].pad_idx;
+    temp_r31->unk20 = (temp_r31->unk1C != -1) ? 0 : GWPlayerCfg[temp_r31->winner_idx].diff;
     temp_r31->unk2C = -1;
     temp_r31->unk24 = 0;
     temp_r31->unk28 = temp_r31->unk24;
-    temp_r31->unk40 = temp_r31->unk24;
+    temp_r31->display_score = temp_r31->unk24;
     temp_r31->unk44 = 100;
     temp_r31->unk72 = 2;
     temp_r31->unk74 = 0;
@@ -2157,7 +2182,7 @@ void fn_1_CBB4(OMOBJ *object)
     Hu3DModelAttrSet(object->mdlId[5], HU3D_MOTATTR_LOOP);
     Hu3DMotionSpeedSet(object->mdlId[5], 0.0f);
     {
-        ANIMDATA *temp_r23 = HuSprAnimReadFile(DATA_MAKE_NUM(DATADIR_MGCONST, 0x38) + GWPlayerCfg[temp_r31->unk14].character);
+        ANIMDATA *temp_r23 = HuSprAnimReadFile(DATA_MAKE_NUM(DATADIR_MGCONST, 0x38) + GWPlayerCfg[temp_r31->winner_idx].character);
         s16 temp_r22;
         temp_r31->unkA4 = HuSprGrpCreate(1);
         temp_r22 = HuSprCreate(temp_r23, 0, 0);
@@ -2211,7 +2236,7 @@ void ObjectSetup(void)
     lbl_1_bss_30 = omAddObjEx(lbl_1_bss_24, 101, 63, 0, 1, fn_1_C6E0);
     for (i = 0; i < 4; i++) {
         OMOBJ *object = lbl_1_bss_34[i] = omAddObjEx(lbl_1_bss_24, 100, 6, 0, 0, fn_1_CBB4);
-        object->data = HuMemDirectMallocNum(HEAP_HEAP, sizeof(Work19C8), HU_MEMNUM_OVL);
+        object->data = HuMemDirectMallocNum(HEAP_HEAP, sizeof(PlayerData), HU_MEMNUM_OVL);
         object->work[0] = i;
     }
     lbl_1_bss_44 = omAddObjEx(lbl_1_bss_24, 102, 0, 0, -1, fn_1_D340);
