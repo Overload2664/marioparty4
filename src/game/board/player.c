@@ -729,16 +729,22 @@ void BoardPlayerSizeSet(s32 player_idx, s32 size)
     PlayerState *player_state;
     Vec player_scales[3] = { { 1, 1, 1 }, { 0.3, 0.3, 0.3 }, { 2.5, 2.5, 2.5 } };
 
+    // Extra
+    if (size == 2 && BoardPlayerSizeGet(player_idx) != 2) {
+        GWPlayer[player_idx].ex_state.mega_count++;
+        GWPlayer[player_idx].ex_state.mega_count = MIN(GWPlayer[player_idx].ex_state.mega_count, 999);
+    }
+    if (size == 1 && BoardPlayerSizeGet(player_idx) != 1) {
+        GWPlayer[player_idx].ex_state.mini_count++;
+        GWPlayer[player_idx].ex_state.mini_count = MIN(GWPlayer[player_idx].ex_state.mini_count, 999);
+    }
+
     player_state = BoardPlayerGet(player_idx);
     player_state->size = size;
     if (size == 2) {
-        GWPlayer[player_idx].ex_state.mega_count++;
-        GWPlayer[player_idx].ex_state.mega_count = MIN(GWPlayer[player_idx].ex_state.mega_count, 999);
         CharModelStepFxSet(GWPlayer[player_idx].character, 4);
     }
     else if (size == 1) {
-        GWPlayer[player_idx].ex_state.mini_count++;
-        GWPlayer[player_idx].ex_state.mini_count = MIN(GWPlayer[player_idx].ex_state.mini_count, 999);
         CharModelStepFxSet(GWPlayer[player_idx].character, 5);
     }
     else {
