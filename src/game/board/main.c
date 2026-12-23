@@ -457,17 +457,6 @@ static void MainFunc(void)
         BoardSpaceHideStar();
         BoardStarHideHost();
     }
-    // Apply key lover
-    for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
-        for (j = 0; j < ARRAY_COUNT(GWPlayer[i].items); j++) {
-            if (GWPlayer[i].items[j] != BOARD_ITEM_SKELETON_KEY) {
-                break;
-            }
-        }
-        if (j == ARRAY_COUNT(GWPlayer[i].items)) {
-            GWPlayer[i].ex_state.all_keys = TRUE;
-        }
-    }
 
     if(!_CheckFlag(FLAG_ID_MAKE(1, 1))) {
         GWSystem.player_curr = -1;
@@ -597,6 +586,17 @@ static void MainFunc(void)
             // Make sure players have a space color before end turn
             if (GWPlayer[i].color == 0) {
                 GWPlayer[i].color = 3;
+            }
+        }
+        // Apply key lover
+        for (i = 0; i < ARRAY_COUNT(GWPlayer); i++) {
+            for (j = 0; j < ARRAY_COUNT(GWPlayer[i].items); j++) {
+                if (GWPlayer[i].items[j] != BOARD_ITEM_SKELETON_KEY) {
+                    break;
+                }
+            }
+            if (j == ARRAY_COUNT(GWPlayer[i].items)) {
+                GWPlayer[i].ex_state.all_keys = TRUE;
             }
         }
 
