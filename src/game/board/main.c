@@ -366,6 +366,8 @@ void BoardSaveInit(s32 board)
         GWPlayer[i].ex_state.items_used = 0;
         GWPlayer[i].ex_state.all_keys = FALSE;
         GWPlayer[i].ex_state.keys_used = 0;
+        GWPlayer[i].ex_state.mini_count = 0;
+        GWPlayer[i].ex_state.mega_count = 0;
     }
 }
 

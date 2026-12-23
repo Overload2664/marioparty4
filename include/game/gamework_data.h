@@ -124,6 +124,8 @@ typedef struct player_state {
         s32 items_used;
         u8 all_keys;
         s32 keys_used;
+        s32 mini_count;
+        s32 mega_count;
     } ex_state;
 } PlayerState; //size of 0x30
 

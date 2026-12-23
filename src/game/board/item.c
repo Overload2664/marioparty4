@@ -589,7 +589,7 @@ static s16 ItemGetTarget(void)
     return temp_r22;
 }
 
-static void ItemSizeSet(s32 arg0)
+static void ItemSizeSet(s32 size)
 {
     float sp24[9];
     float sp14[4];
@@ -604,9 +604,9 @@ static void ItemSizeSet(s32 arg0)
 
     var_f31 = sp8[BoardPlayerSizeGet(currItemRestore)];
     sp14[0] = var_f31;
-    sp14[1] = var_f31 + (sp8[arg0] - var_f31) / 3.0f;
-    sp14[2] = var_f31 + (sp8[arg0] - var_f31) / 1.5f;
-    sp14[3] = sp8[arg0];
+    sp14[1] = var_f31 + (sp8[size] - var_f31) / 3.0f;
+    sp14[2] = var_f31 + (sp8[size] - var_f31) / 1.5f;
+    sp14[3] = sp8[size];
     sp24[0] = sp14[1];
     sp24[1] = sp14[0];
     sp24[2] = sp14[1];
@@ -629,7 +629,7 @@ static void ItemSizeSet(s32 arg0)
         }
     }
     Hu3DModelAttrReset(temp_r28, HU3D_MOTATTR_PAUSE);
-    BoardPlayerSizeSet(currItemRestore, arg0);
+    BoardPlayerSizeSet(currItemRestore, size);
 }
 
 static void ExecItemMini(void)

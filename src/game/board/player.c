@@ -724,23 +724,27 @@ void BoardPlayerStarsAdd(s32 arg0, s32 arg1)
     GWStarsSet(arg0, (arg1 + GWStarsGet(arg0)));
 }
 
-void BoardPlayerSizeSet(s32 arg0, s32 arg1)
+void BoardPlayerSizeSet(s32 player_idx, s32 size)
 {
-    PlayerState *temp_r27;
-    Vec temp_r4[3] = { { 1, 1, 1 }, { 0.3, 0.3, 0.3 }, { 2.5, 2.5, 2.5 } };
+    PlayerState *player_state;
+    Vec player_scales[3] = { { 1, 1, 1 }, { 0.3, 0.3, 0.3 }, { 2.5, 2.5, 2.5 } };
 
-    temp_r27 = BoardPlayerGet(arg0);
-    temp_r27->size = arg1;
-    if (arg1 == 2) {
-        CharModelStepFxSet(GWPlayer[arg0].character, 4);
+    player_state = BoardPlayerGet(player_idx);
+    player_state->size = size;
+    if (size == 2) {
+        GWPlayer[player_idx].ex_state.mega_count++;
+        GWPlayer[player_idx].ex_state.mega_count = MIN(GWPlayer[player_idx].ex_state.mega_count, 999);
+        CharModelStepFxSet(GWPlayer[player_idx].character, 4);
     }
-    else if (arg1 == 1) {
-        CharModelStepFxSet(GWPlayer[arg0].character, 5);
+    else if (size == 1) {
+        GWPlayer[player_idx].ex_state.mini_count++;
+        GWPlayer[player_idx].ex_state.mini_count = MIN(GWPlayer[player_idx].ex_state.mini_count, 999);
+        CharModelStepFxSet(GWPlayer[player_idx].character, 5);
     }
     else {
-        CharModelStepFxSet(GWPlayer[arg0].character, 0);
+        CharModelStepFxSet(GWPlayer[player_idx].character, 0);
     }
-    BoardPlayerScaleSetV(arg0, &temp_r4[arg1]);
+    BoardPlayerScaleSetV(player_idx, &player_scales[size]);
 }
 
 s32 BoardPlayerSizeGet(s32 idx)
